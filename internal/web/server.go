@@ -3,6 +3,7 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -27,6 +28,7 @@ type Server struct {
 	baseURL string
 	// siteBaseURL: see grpcapi.Options.SiteBaseURL — emailed links point at the site.
 	siteBaseURL string
+	readyCheck  func(context.Context) error
 	mux         *http.ServeMux
 }
 
@@ -65,7 +67,7 @@ func New(ident *identity.Service, m *mailer.Mailer, baseURL, siteBaseURL string)
 		s.mux.Handle("/link/", adapterProxy(adapter))
 	}
 	s.mux.HandleFunc("GET /healthz", s.handleHealth)
-	s.mux.HandleFunc("GET /readyz", s.handleHealth)
+	s.mux.HandleFunc("GET /readyz", s.handleReady)
 	return s
 }
 
@@ -611,6 +613,22 @@ func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "service": "account"})
+}
+
+func (s *Server) handleReady(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	defer cancel()
+	var err error
+	if s.readyCheck != nil {
+		err = s.readyCheck(ctx)
+	} else if s.identity != nil && s.identity.Pool() != nil {
+		err = s.identity.Pool().Ping(ctx)
+	}
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "unavailable", "service": "account"})
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "service": "account"})
 }
 
