@@ -4,6 +4,12 @@ package integration_test
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -107,6 +113,27 @@ func TestPlaytimeFromGameServerLogin(t *testing.T) {
 	if got = tallies(); n != 2 || secs < 30*60 || len(got) != 1 || got[0].GetTotalSeconds() != int64(secs) {
 		t.Fatalf("after expiry: %d rows %d s, %+v", n, secs, got)
 	}
+	if _, err := pool.Exec(ctx, `UPDATE play_sessions SET online_seconds=0 WHERE account_id=$1 AND id=(SELECT min(id) FROM play_sessions WHERE account_id=$1)`, a.ID); err != nil {
+		t.Fatal(err)
+	}
+	key := strings.Repeat("x", 32)
+	h := sessions.New(pool).ActivityHandler(key)
+	req := httptest.NewRequest("GET", "/internal/v1/title-activity", nil)
+	denied := httptest.NewRecorder()
+	h.ServeHTTP(denied, req)
+	if denied.Code != 401 {
+		t.Fatal(denied.Code)
+	}
+	mac := hmac.New(sha256.New, []byte(key))
+	mac.Write([]byte("openpak/title-activity/v1"))
+	req.Header.Set("X-Activity-Key", hex.EncodeToString(mac.Sum(nil)))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	var activity []sessions.TitleActivity
+	if json.Unmarshal(rec.Body.Bytes(), &activity) != nil || len(activity) != 1 || activity[0].Closed != 2 || activity[0].Online != 1 || strings.Contains(rec.Body.String(), a.ID) {
+		t.Fatalf("activity %d %v", rec.Code, activity)
+	}
+
 }
 
 // A title left open is not play (card #142): heartbeats prove the console is on, so the reaper
