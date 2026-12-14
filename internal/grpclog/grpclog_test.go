@@ -56,3 +56,23 @@ func TestPollIsCountedNotLogged(t *testing.T) {
 		t.Fatalf("failing poll not logged: %q", buf.String())
 	}
 }
+
+func TestReadsKeepErrors(t *testing.T) {
+	var buf bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	defer slog.SetDefault(old)
+	for m, c := range readCounts {
+		info := &grpc.UnaryServerInfo{FullMethod: m}
+		before := c.Load()
+		buf.Reset()
+		_, _ = Unary(context.Background(), nil, info, func(context.Context, any) (any, error) { return nil, nil })
+		if buf.Len() != 0 || c.Load() != before+1 {
+			t.Errorf("not counted: %s", m)
+		}
+		_, _ = Unary(context.Background(), nil, info, func(context.Context, any) (any, error) { return nil, status.Error(codes.Internal, "x") })
+		if !strings.Contains(buf.String(), "code=Internal") {
+			t.Errorf("missing failure: %s", m)
+		}
+	}
+}

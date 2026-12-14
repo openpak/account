@@ -78,17 +78,18 @@ func (s *Service) Reserve(ctx context.Context, accountID, namespace, subjectID, 
 		return nil, ErrAccountUnknown
 	}
 
+	// A SELECT FOR UPDATE cannot lock a missing row. Let the unique index
+	// arbitrate concurrent first claims, then inspect the winner in a fresh
+	// READ COMMITTED statement under the same ownership checks as a retry.
+	_, err = tx.Exec(ctx, `INSERT INTO adapter_links (id, account_id, namespace, subject_id, state, idempotency_key)
+ VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (namespace,subject_id) DO NOTHING`,
+		newUUID(), accountID, namespace, subjectID, string(Pending), idempotencyKey)
+	if err != nil {
+		return nil, fmt.Errorf("links: reserve: %w", err)
+	}
 	l, err := queryOne(ctx, tx, `SELECT id, account_id, namespace, subject_id, state, public_code
-		FROM adapter_links WHERE namespace=$1 AND subject_id=$2 FOR UPDATE`, namespace, subjectID)
+ FROM adapter_links WHERE namespace=$1 AND subject_id=$2 FOR UPDATE`, namespace, subjectID)
 	switch {
-	case errors.Is(err, pgx.ErrNoRows) || errors.Is(err, ErrNotFound):
-		// No claim yet — insert. (queryOne translates pgx.ErrNoRows to
-		// ErrNotFound for callers that probe; this is the caller that creates.)
-		l = &Link{ID: newUUID(), AccountID: accountID, Namespace: namespace, SubjectID: subjectID, State: Pending}
-		if _, err := tx.Exec(ctx, `INSERT INTO adapter_links (id, account_id, namespace, subject_id, state, idempotency_key)
-			VALUES ($1,$2,$3,$4,$5,$6)`, l.ID, l.AccountID, l.Namespace, l.SubjectID, string(Pending), idempotencyKey); err != nil {
-			return nil, fmt.Errorf("links: reserve: %w", err)
-		}
 	case err != nil:
 		return nil, err
 	case l.AccountID != accountID:
@@ -115,10 +116,6 @@ func (s *Service) Reserve(ctx context.Context, accountID, namespace, subjectID, 
 		// pending or active for the same account: idempotent no-op
 		return l, tx.Commit(ctx)
 	}
-	if err := tx.Commit(ctx); err != nil {
-		return nil, err
-	}
-	return l, nil
 }
 
 // Activate promotes a pending reservation to active. Idempotent when already

@@ -218,3 +218,46 @@ func TestSessionListing(t *testing.T) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
+
+func TestConcurrentFirstReservation(t *testing.T) {
+	ident, svc := newEnv(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	a, _, err := ident.Register(ctx, "one@example.com", "correct horse battery", "One")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _, err := ident.Register(ctx, "two@example.com", "correct horse battery", "Two")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type result struct {
+		l   *links.Link
+		err error
+	}
+	start := make(chan struct{})
+	done := make(chan result, 12)
+	for i := range cap(done) {
+		go func() {
+			<-start
+			l, err := svc.Reserve(ctx, a.ID, "switch", "race", fmt.Sprint(i))
+			done <- result{l, err}
+		}()
+	}
+	close(start)
+	var id string
+	for range cap(done) {
+		r := <-done
+		if r.err != nil {
+			t.Error(r.err)
+			continue
+		}
+		if id != "" && id != r.l.ID {
+			t.Error("two reservations")
+		}
+		id = r.l.ID
+	}
+	if _, err := svc.Reserve(ctx, b.ID, "switch", "race", "other"); !errors.Is(err, links.ErrConflict) {
+		t.Fatalf("owner conflict: %v", err)
+	}
+}
