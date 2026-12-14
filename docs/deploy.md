@@ -31,3 +31,10 @@ link. A different owner still receives a conflict. The account server reports
 successful reads under one second for GetAccount, GetMii, GetPlayHistory,
 GetLinkBySubject and GetActiveLinkByAccount as per-method counts every
 minute. Slow calls and errors keep individual log entries.
+
+## Graceful shutdown
+
+Send `SIGTERM` or `SIGINT` and allow at least 10 seconds before a forced stop.
+The process drains HTTP requests and gRPC streams for up to six seconds.
+Connections still open at the deadline are closed. A normal stop exits with
+status zero. Check the logs for interrupted requests before retrying a write.

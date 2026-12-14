@@ -66,7 +66,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	defer pool.Close()
+	defer closeStore(pool.Close)
 	if err := storage.Migrate(ctx, pool); err != nil {
 		return err
 	}
@@ -125,13 +125,21 @@ func run() error {
 			} else if n > 0 {
 				log.Printf("idle reaper: closed %d session(s) with no sign of play for %s", n, idleTimeout)
 			}
-			time.Sleep(time.Minute)
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(time.Minute):
+			}
 		}
 	}()
 	go func() {
 		var prev map[string]bool
 		for {
-			time.Sleep(5 * time.Second)
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(5 * time.Second):
+			}
 			c, cancel := context.WithTimeout(ctx, 5*time.Second)
 			live, err := sessSvc.LiveAccounts(c)
 			cancel()
@@ -226,8 +234,7 @@ func run() error {
 		}
 	}
 	stop()
-	grpcSrv.GracefulStop()
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	return httpSrv.Shutdown(shutdownCtx)
+	healthSrv.Shutdown()
+	drain(6*time.Second, grpcSrv, httpSrv)
+	return nil
 }
