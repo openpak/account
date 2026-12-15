@@ -11,6 +11,10 @@
 Generated from git history on 2026-09-15. `git log` stays the source
 of truth; this file is the readable summary.
 
+## v0.25.6 — 2026-12-15
+
+- Emit `[ANOMALY] code=account_heartbeat_not_found_spike sev=warn audience=admin` on threshold crossings (>= 20 `Sessions/Heartbeat` `NotFound` responses within a 1-minute sliding window, at most once per window while sustained) so `openpak-logd` surfaces session-loss storms to verified admins in Community Staff → Logs without per-heartbeat noise (prds#366).
+
 ## v0.25.5 — 2026-12-14
 
 - Drain HTTP requests and gRPC streams on SIGTERM and SIGINT with a six-second deadline.

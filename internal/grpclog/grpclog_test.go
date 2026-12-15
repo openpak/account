@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"strings"
 	"testing"
+	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -74,5 +75,70 @@ func TestReadsKeepErrors(t *testing.T) {
 		if !strings.Contains(buf.String(), "code=Internal") {
 			t.Errorf("missing failure: %s", m)
 		}
+	}
+}
+
+func TestHeartbeatNotFoundSpikeDetector(t *testing.T) {
+	tr := newSpikeTracker(time.Minute, 20)
+	base := time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC)
+
+	// 19 hits within window: below threshold, 0 emissions.
+	for i := range 19 {
+		if tr.record(base.Add(time.Duration(i) * time.Second)) {
+			t.Fatalf("unexpected trigger at hit %d", i+1)
+		}
+	}
+	// 20th hit crosses threshold: 1 emission.
+	if !tr.record(base.Add(19 * time.Second)) {
+		t.Fatal("expected trigger on 20th hit")
+	}
+	// Additional 30 hits in same window: must NOT emit per heartbeat.
+	for i := range 30 {
+		if tr.record(base.Add(time.Duration(20+i) * time.Second)) {
+			t.Fatalf("unexpected repeat trigger during cooldown at +%ds", 20+i)
+		}
+	}
+	// After quiet period > window, tracker re-arms and needs a fresh threshold crossing.
+	afterQuiet := base.Add(3 * time.Minute)
+	for i := range 19 {
+		if tr.record(afterQuiet.Add(time.Duration(i) * time.Second)) {
+			t.Fatalf("unexpected early trigger after recovery at hit %d", i+1)
+		}
+	}
+	if !tr.record(afterQuiet.Add(19 * time.Second)) {
+		t.Fatal("expected trigger on second threshold crossing after recovery")
+	}
+}
+
+func TestUnaryEmitsHeartbeatSpikeAnomalyOnThresholdCrossing(t *testing.T) {
+	var buf bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	defer slog.SetDefault(old)
+
+	origTracker := heartbeatNotFoundSpike
+	heartbeatNotFoundSpike = newSpikeTracker(time.Minute, 20)
+	defer func() { heartbeatNotFoundSpike = origTracker }()
+
+	info := &grpc.UnaryServerInfo{FullMethod: heartbeatMethod}
+	// Non-NotFound errors must not trigger the NotFound spike anomaly.
+	for range 25 {
+		_, _ = Unary(context.Background(), nil, info, func(context.Context, any) (any, error) {
+			return nil, status.Error(codes.Internal, "db")
+		})
+	}
+	if strings.Contains(buf.String(), "account_heartbeat_not_found_spike") {
+		t.Fatalf("non-NotFound errors triggered NotFound spike: %q", buf.String())
+	}
+
+	buf.Reset()
+	for range 30 {
+		_, _ = Unary(context.Background(), nil, info, func(context.Context, any) (any, error) {
+			return nil, status.Error(codes.NotFound, "expired")
+		})
+	}
+	const want = `msg="[ANOMALY] code=account_heartbeat_not_found_spike sev=warn audience=admin"`
+	if got := strings.Count(buf.String(), want); got != 1 {
+		t.Fatalf("expected exactly 1 spike anomaly across 30 NotFound heartbeats, got %d in:\n%s", got, buf.String())
 	}
 }

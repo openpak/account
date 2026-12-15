@@ -13,8 +13,56 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
+
+const (
+	heartbeatMethod         = "/openpak.account.v1.Sessions/Heartbeat"
+	heartbeatSpikeWindow    = time.Minute
+	heartbeatSpikeThreshold = 20
+)
+
+type spikeTracker struct {
+	mu        sync.Mutex
+	window    time.Duration
+	threshold int
+	hits      []time.Time
+	armed     bool
+	lastEmit  time.Time
+}
+
+func newSpikeTracker(window time.Duration, threshold int) *spikeTracker {
+	return &spikeTracker{window: window, threshold: threshold, armed: true}
+}
+
+// record adds one event at now and returns true only on a threshold crossing
+// (or at most once per window while sustained above threshold), never per hit.
+func (t *spikeTracker) record(now time.Time) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	cutoff := now.Add(-t.window)
+	keep := 0
+	for _, ts := range t.hits {
+		if !ts.Before(cutoff) {
+			t.hits[keep] = ts
+			keep++
+		}
+	}
+	t.hits = t.hits[:keep]
+	if len(t.hits) < max(1, t.threshold/2) {
+		t.armed = true
+	}
+	t.hits = append(t.hits, now)
+	if len(t.hits) >= t.threshold && (t.armed || now.Sub(t.lastEmit) >= t.window) {
+		t.armed = false
+		t.lastEmit = now
+		return true
+	}
+	return false
+}
+
+var heartbeatNotFoundSpike = newSpikeTracker(heartbeatSpikeWindow, heartbeatSpikeThreshold)
 
 // Constant polls (the adapters' event poll fires several times a second) are counted and
 // summarised once a minute instead of logged per call; a failing poll still logs.
@@ -63,7 +111,11 @@ func Unary(ctx context.Context, req any, info *grpc.UnaryServerInfo, h grpc.Unar
 		pollCount.Add(1)
 		return resp, err
 	}
-	slog.Info("grpc", "method", info.FullMethod, "code", status.Code(err).String(),
+	code := status.Code(err)
+	slog.Info("grpc", "method", info.FullMethod, "code", code.String(),
 		"ms", time.Since(start).Milliseconds())
+	if info.FullMethod == heartbeatMethod && code == codes.NotFound && heartbeatNotFoundSpike.record(time.Now()) {
+		slog.Warn("[ANOMALY] code=account_heartbeat_not_found_spike sev=warn audience=admin")
+	}
 	return resp, err
 }
