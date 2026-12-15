@@ -45,6 +45,33 @@ protoc -I proto --go_out=. --go_opt=module=openpak/account --go-grpc_out=. --go-
 
 The core never imports console protocol code (a guard test in `internal/architecture` enforces it); Wii U/3DS protocols live in `nn-account`. Link state machine: pending, active, revoking, revoked.
 
+## Friend requests and blocks
+
+Deploy the account core and migration `0034_friend_visibility.sql` before
+enabling callers of `/openpak.account.v1.Social/DeclineFriend`. This RPC takes
+`RemoveFriendRequest` and returns `RemoveFriendResponse`. Either participant
+can cancel a pending request. If the request has already been accepted or
+removed, the RPC returns `FailedPrecondition` and leaves the relationship
+unchanged. Refresh the list on that response. On an older core, treat
+`Unimplemented` as unavailable. Never retry a decline through `RemoveFriend`,
+which can end an accepted friendship.
+
+A block in either direction prevents requests and acceptance. Pending requests
+are cancelled permanently. Existing blocked requests predating this change
+stay hidden and are cancelled on the next block or unblock of that direction.
+An accepted friendship survives blocking with its original acceptance date.
+Friend lists and presence updates exclude the pair until the last block ends.
+
+| Event | When | Consumer action |
+| --- | --- | --- |
+| `friend_removed` | A pending request is cancelled or declined, or a friendship ends | Drop the entry on both sides. |
+| `friend_changed` | An accepted pair becomes hidden or visible again | Silently refresh the relationship. Do not send an acceptance notification. |
+
+Both events use the existing event schema. Each side receives one event
+with its own `account_id`, the peer as `subject_id` and an empty namespace.
+Both writes share the transaction with the change. Retries that change
+nothing emit nothing. Never infer or display who blocked whom from an event.
+
 ## The `entitlement_changed` event
 
 The rewards service emits it through `EmitEvent` when what an account owns or has equipped in a hosted game changes (a purchase, a mission or

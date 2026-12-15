@@ -75,6 +75,29 @@ func New(pool *pgxpool.Pool, emitter Emitter) *Service {
 	return &Service{pool: pool, emitter: emitter}
 }
 
+// lockPair serializes all writers for the unordered UUID pair, even when
+// neither table has a row to lock yet. Take it in its own statement before
+// the block check so READ COMMITTED sees the preceding writer's commit.
+func lockPair(ctx context.Context, tx pgx.Tx, a, b string) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended(
+		'social:' || LEAST($1::uuid, $2::uuid)::text || GREATEST($1::uuid, $2::uuid)::text, 0))`, a, b)
+	return err
+}
+
+func (s *Service) emitPair(ctx context.Context, tx pgx.Tx, kind, a, b string) error {
+	if s.emitter == nil {
+		return nil
+	}
+	// Keep event order independent of which account initiated a block.
+	if a > b {
+		a, b = b, a
+	}
+	if err := s.emitter.EmitTx(ctx, tx, kind, a, "", b); err != nil {
+		return err
+	}
+	return s.emitter.EmitTx(ctx, tx, kind, b, "", a)
+}
+
 // RequestFriend creates a pending friendship request. Idempotent while
 // pending or accepted for the same pair and direction.
 func (s *Service) RequestFriend(ctx context.Context, requesterID, addresseeID, idempotencyKey string) (*Friendship, error) {
@@ -89,6 +112,9 @@ func (s *Service) RequestFriend(ctx context.Context, requesterID, addresseeID, i
 		return nil, err
 	}
 	defer tx.Rollback(ctx)
+	if err := lockPair(ctx, tx, requesterID, addresseeID); err != nil {
+		return nil, err
+	}
 	if err := requireActivePair(ctx, tx, requesterID, addresseeID); err != nil {
 		return nil, err
 	}
@@ -129,16 +155,16 @@ func (s *Service) RequestFriend(ctx context.Context, requesterID, addresseeID, i
 	// No active rows either direction: re-open this direction's removed row,
 	// or insert fresh. The partial unique index guards concurrent racers.
 	f := &Friendship{ID: newUUID(), State: Pending, WithID: addresseeID}
-	tag, err := tx.Exec(ctx, `INSERT INTO friendships (id, requester_id, addressee_id, state, idempotency_key)
+	err = tx.QueryRow(ctx, `INSERT INTO friendships (id, requester_id, addressee_id, state, idempotency_key)
 		VALUES ($1,$2,$3,'pending',$4)
 		ON CONFLICT (requester_id, addressee_id) DO UPDATE
 		SET state='pending', idempotency_key=EXCLUDED.idempotency_key, updated_at=now()
-		WHERE friendships.state='removed'`, f.ID, requesterID, addresseeID, idempotencyKey)
+		WHERE friendships.state='removed' RETURNING id`, f.ID, requesterID, addresseeID, idempotencyKey).Scan(&f.ID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrNotPending // a removed row could not be re-opened
+	}
 	if err != nil {
 		return nil, fmt.Errorf("social: request: %w", err)
-	}
-	if tag.RowsAffected() != 1 {
-		return nil, ErrNotPending // a removed row could not be re-opened
 	}
 	// The addressee is who needs to hear about this, so they are the event's
 	// account; the requester is its subject. Every path that returns earlier is
@@ -159,6 +185,12 @@ func (s *Service) AcceptFriend(ctx context.Context, addresseeID, requesterID, _ 
 		return "", err
 	}
 	defer tx.Rollback(ctx)
+	if err := lockPair(ctx, tx, requesterID, addresseeID); err != nil {
+		return "", err
+	}
+	if err := requireNoBlock(ctx, tx, requesterID, addresseeID); err != nil {
+		return "", err
+	}
 	tag, err := tx.Exec(ctx, `UPDATE friendships SET state='accepted', updated_at=now()
 		WHERE requester_id=$1 AND addressee_id=$2 AND state='pending'`, requesterID, addresseeID)
 	if err != nil {
@@ -175,7 +207,7 @@ func (s *Service) AcceptFriend(ctx context.Context, addresseeID, requesterID, _ 
 		return Accepted, tx.Commit(ctx)
 	}
 	var state State
-	err = s.pool.QueryRow(ctx, `SELECT state FROM friendships
+	err = tx.QueryRow(ctx, `SELECT state FROM friendships
 		WHERE requester_id=$1 AND addressee_id=$2`, requesterID, addresseeID).Scan(&state)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", ErrNotFound
@@ -191,35 +223,44 @@ func (s *Service) AcceptFriend(ctx context.Context, addresseeID, requesterID, _ 
 
 var ErrNotFound = errors.New("social: not found")
 
+// DeclineFriend cancels a pending request from either side. An acceptance
+// that wins the race must never be undone by this operation.
+func (s *Service) DeclineFriend(ctx context.Context, accountID, otherID string) error {
+	return s.removeFriend(ctx, accountID, otherID, true)
+}
+
 // RemoveFriend ends a pending or accepted friendship from either side.
 // Idempotent when absent or already removed.
 func (s *Service) RemoveFriend(ctx context.Context, accountID, otherID string) error {
+	return s.removeFriend(ctx, accountID, otherID, false)
+}
+
+func (s *Service) removeFriend(ctx context.Context, accountID, otherID string, pendingOnly bool) error {
 	if accountID == "" || otherID == "" {
 		return ErrInvalid
 	}
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if err := lockPair(ctx, tx, accountID, otherID); err != nil {
+			return err
+		}
+		removed, err := s.removeFriendTx(ctx, tx, accountID, otherID, pendingOnly)
+		if err == nil && pendingOnly && !removed {
+			return ErrNotPending
+		}
 		return err
-	}
-	defer tx.Rollback(ctx)
+	})
+}
+
+// Caller holds the pair lock. Only an actual removal invalidates both lists.
+func (s *Service) removeFriendTx(ctx context.Context, tx pgx.Tx, a, b string, pendingOnly bool) (bool, error) {
 	tag, err := tx.Exec(ctx, `UPDATE friendships SET state='removed', updated_at=now()
-		WHERE state IN ('pending','accepted')
+		WHERE (state='pending' OR (NOT $3 AND state='accepted'))
 		AND ((requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1))`,
-		accountID, otherID)
-	if err != nil {
-		return err
+		a, b, pendingOnly)
+	if err != nil || tag.RowsAffected() == 0 {
+		return false, err
 	}
-	// Both sides lose a list entry (or a pending request); tell both, each with
-	// the other as subject, so every surface can drop it without a full resync.
-	if tag.RowsAffected() == 1 && s.emitter != nil {
-		if err := s.emitter.EmitTx(ctx, tx, "friend_removed", accountID, "", otherID); err != nil {
-			return err
-		}
-		if err := s.emitter.EmitTx(ctx, tx, "friend_removed", otherID, "", accountID); err != nil {
-			return err
-		}
-	}
-	return tx.Commit(ctx)
+	return true, s.emitPair(ctx, tx, "friend_removed", a, b)
 }
 
 // ListFriends returns accepted friends with minimal profile projection.
@@ -231,7 +272,7 @@ func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, 
 		 (SELECT max(ended_at) FROM play_sessions WHERE account_id=fr.other)
 		))::bigint,0), extract(epoch FROM fr.since)::bigint FROM (
 		SELECT CASE WHEN requester_id=$1 THEN addressee_id ELSE requester_id END AS other, updated_at AS since
-		FROM friendships WHERE state='accepted' AND (requester_id=$1 OR addressee_id=$1)
+		FROM visible_friendships WHERE state='accepted' AND (requester_id=$1 OR addressee_id=$1)
 	) fr JOIN accounts acc ON acc.id = fr.other AND acc.status NOT IN ('deleted','deletion_pending') ORDER BY acc.display_name`, accountID)
 	if err != nil {
 		return nil, err
@@ -251,7 +292,7 @@ func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, 
 // ListIncomingRequests returns accounts with a pending request to accountID.
 func (s *Service) ListIncomingRequests(ctx context.Context, accountID string) ([]Friend, error) {
 	rows, err := s.pool.Query(ctx, `SELECT f.requester_id, acc.display_name
-		FROM friendships f JOIN accounts acc ON acc.id = f.requester_id AND acc.status NOT IN ('deleted','deletion_pending')
+		FROM visible_friendships f JOIN accounts acc ON acc.id = f.requester_id AND acc.status NOT IN ('deleted','deletion_pending')
 		WHERE f.addressee_id=$1 AND f.state='pending' ORDER BY f.created_at`, accountID)
 	if err != nil {
 		return nil, err
@@ -271,55 +312,34 @@ func (s *Service) ListIncomingRequests(ctx context.Context, accountID string) ([
 // GetRelationship returns account's relationship viewpoint on other. Blocks
 // take precedence over friendship rows.
 func (s *Service) GetRelationship(ctx context.Context, accountID, otherID string) (Relationship, error) {
-	var bSelf, bOther bool
-	if err := s.pool.QueryRow(ctx, `SELECT
-			EXISTS(SELECT 1 FROM account_blocks WHERE blocker_id=$1 AND blocked_id=$2),
-			EXISTS(SELECT 1 FROM account_blocks WHERE blocker_id=$2 AND blocked_id=$1)`,
-		accountID, otherID).Scan(&bSelf, &bOther); err != nil {
-		return RelNone, err
-	}
-	if bSelf {
-		return RelBlockedBySelf, nil
-	}
-	if bOther {
-		return RelBlockedByOther, nil
-	}
-	// Deterministic row selection (review P2 #7 + follow-up): the LIVE
-	// relationship is the pair's non-removed row. Removed rows must never
-	// shadow it — migration dedupe stamps them with updated_at=now(), which
-	// would otherwise win a newest-row sort and report RelNone while
-	// CheckInteraction sees an accepted friendship.
+	// One snapshot for blocks, state and direction. A concurrent cancellation
+	// cannot leave a second query looking for a request that no longer exists.
+	var bSelf, bOther, outgoing bool
 	var state State
-	err := s.pool.QueryRow(ctx, `SELECT state FROM friendships
-		WHERE state <> 'removed'
-		  AND ((requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1))
-		ORDER BY updated_at DESC, created_at DESC
-		LIMIT 1`,
-		accountID, otherID).Scan(&state)
+	err := s.pool.QueryRow(ctx, `SELECT
+		EXISTS(SELECT 1 FROM account_blocks WHERE blocker_id=$1 AND blocked_id=$2),
+		EXISTS(SELECT 1 FROM account_blocks WHERE blocker_id=$2 AND blocked_id=$1),
+		COALESCE(f.state, 'removed'), COALESCE(f.requester_id=$1, false)
+		FROM (VALUES (1)) AS pair(n)
+		LEFT JOIN friendships f ON f.state <> 'removed'
+			AND ((f.requester_id=$1 AND f.addressee_id=$2) OR (f.requester_id=$2 AND f.addressee_id=$1))`,
+		accountID, otherID).Scan(&bSelf, &bOther, &state, &outgoing)
 	switch {
-	case errors.Is(err, pgx.ErrNoRows):
-		return RelNone, nil
 	case err != nil:
 		return RelNone, err
+	case bSelf:
+		return RelBlockedBySelf, nil
+	case bOther:
+		return RelBlockedByOther, nil
 	case state == Accepted:
 		return RelFriends, nil
+	case state == Pending && outgoing:
+		return RelPendingOutgoing, nil
 	case state == Pending:
-		// Direction: pending row with requester=account is outgoing.
-		var outgoing bool
-		if err := s.pool.QueryRow(ctx, `SELECT requester_id=$1 FROM friendships
-			WHERE state <> 'removed'
-			  AND ((requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1))
-			ORDER BY updated_at DESC, created_at DESC
-			LIMIT 1`,
-			accountID, otherID).Scan(&outgoing); err != nil {
-			return RelNone, err
-		}
-		if outgoing {
-			return RelPendingOutgoing, nil
-		}
 		return RelPendingIncoming, nil
+	default:
+		return RelNone, nil
 	}
-	return RelNone, nil
 }
 
 // Querier is the minimal query surface shared by pool connections and
@@ -362,21 +382,20 @@ func CheckInteractionQ(ctx context.Context, q Querier, actorID, targetID string)
 	if !actorOK || !targetOK {
 		return false, "account_inactive", nil
 	}
-	var blocked bool
-	if err := q.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM account_blocks
-			WHERE (blocker_id=$1 AND blocked_id=$2) OR (blocker_id=$2 AND blocked_id=$1))`,
-		actorID, targetID).Scan(&blocked); err != nil {
+	// Read both conditions in one snapshot, including when a block races
+	// with an invitation or a message.
+	var blocked, friends bool
+	if err := q.QueryRow(ctx, `SELECT
+		EXISTS(SELECT 1 FROM account_blocks
+			WHERE (blocker_id=$1 AND blocked_id=$2) OR (blocker_id=$2 AND blocked_id=$1)),
+		EXISTS(SELECT 1 FROM friendships
+			WHERE state='accepted'
+			AND ((requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)))`,
+		actorID, targetID).Scan(&blocked, &friends); err != nil {
 		return false, "", err
 	}
 	if blocked {
 		return false, "blocked", nil
-	}
-	var friends bool
-	if err := q.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM friendships
-			WHERE state='accepted'
-			AND ((requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)))`,
-		actorID, targetID).Scan(&friends); err != nil {
-		return false, "", err
 	}
 	if !friends {
 		return false, "not_friends", nil
@@ -384,19 +403,56 @@ func CheckInteractionQ(ctx context.Context, q Querier, actorID, targetID string)
 	return true, "", nil
 }
 
-// Block records a directional block. Idempotent.
+// Block cancels pending requests and hides accepted friends until both
+// directions are unblocked.
 func (s *Service) Block(ctx context.Context, blockerID, blockedID string) error {
+	return s.setBlock(ctx, blockerID, blockedID, true)
+}
+
+// Unblock removes a directional block. Idempotent.
+func (s *Service) Unblock(ctx context.Context, blockerID, blockedID string) error {
+	return s.setBlock(ctx, blockerID, blockedID, false)
+}
+
+func (s *Service) setBlock(ctx context.Context, blockerID, blockedID string, block bool) error {
 	if blockerID == "" || blockedID == "" {
 		return ErrInvalid
 	}
 	if blockerID == blockedID {
 		return ErrSelfRequest
 	}
-	if _, err := s.pool.Exec(ctx, `INSERT INTO account_blocks (blocker_id, blocked_id)
-		VALUES ($1,$2) ON CONFLICT DO NOTHING`, blockerID, blockedID); err != nil {
-		return err
-	}
-	return nil
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if err := lockPair(ctx, tx, blockerID, blockedID); err != nil {
+			return err
+		}
+		stmt := `DELETE FROM account_blocks WHERE blocker_id=$1 AND blocked_id=$2`
+		if block {
+			stmt = `INSERT INTO account_blocks (blocker_id, blocked_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`
+		}
+		tag, err := tx.Exec(ctx, stmt, blockerID, blockedID)
+		if err != nil || (tag.RowsAffected() == 0 && !block) {
+			return err
+		}
+
+		// Also cancel stale requests under legacy blocks when either side
+		// touches the block. An unrelated unblock above never cancels a request.
+		cancelled, err := s.removeFriendTx(ctx, tx, blockerID, blockedID, true)
+		if err != nil || cancelled || tag.RowsAffected() == 0 || s.emitter == nil {
+			return err
+		}
+		// Only the first block and last unblock change visibility. Never
+		// synthesize another friend_accepted notification on unblock.
+		var changed bool
+		err = tx.QueryRow(ctx, `SELECT
+			NOT EXISTS (SELECT 1 FROM account_blocks WHERE blocker_id=$2 AND blocked_id=$1)
+			AND EXISTS (SELECT 1 FROM friendships WHERE state='accepted'
+				AND ((requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)))`,
+			blockerID, blockedID).Scan(&changed)
+		if err != nil || !changed {
+			return err
+		}
+		return s.emitPair(ctx, tx, "friend_changed", blockerID, blockedID)
+	})
 }
 
 // BlockedAccount is one entry of an account's block list.
@@ -432,16 +488,6 @@ func (s *Service) ListBlocks(ctx context.Context, accountID string) ([]BlockedAc
 }
 
 var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
-
-// Unblock removes a directional block. Idempotent.
-func (s *Service) Unblock(ctx context.Context, blockerID, blockedID string) error {
-	if blockerID == "" || blockedID == "" {
-		return ErrInvalid
-	}
-	_, err := s.pool.Exec(ctx, `DELETE FROM account_blocks WHERE blocker_id=$1 AND blocked_id=$2`,
-		blockerID, blockedID)
-	return err
-}
 
 func requireActivePair(ctx context.Context, tx pgx.Tx, a, b string) error {
 	for _, id := range []string{a, b} {
@@ -480,7 +526,7 @@ func accountActive(ctx context.Context, q interface {
 // ListOutgoingRequests returns pending requests the account sent.
 func (s *Service) ListOutgoingRequests(ctx context.Context, accountID string) ([]Friend, error) {
 	rows, err := s.pool.Query(ctx, `SELECT f.addressee_id, acc.display_name
-		FROM friendships f JOIN accounts acc ON acc.id = f.addressee_id AND acc.status NOT IN ('deleted','deletion_pending')
+		FROM visible_friendships f JOIN accounts acc ON acc.id = f.addressee_id AND acc.status NOT IN ('deleted','deletion_pending')
 		WHERE f.requester_id=$1 AND f.state='pending' ORDER BY f.created_at`, accountID)
 	if err != nil {
 		return nil, err

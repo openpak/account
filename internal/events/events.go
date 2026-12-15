@@ -33,6 +33,7 @@ var KnownTypes = map[string]bool{
 	"friend_requested":       true,
 	"friend_accepted":        true,
 	"friend_removed":         true,
+	"friend_changed":         true,
 	"invitation_sent":        true,
 	"message":                true,
 	"email_changed":          true,
@@ -217,7 +218,7 @@ func (h *hub) wait() <-chan struct{} {
 // A friend offline everywhere gets nothing and reads presence when it next signs in.
 func (s *Service) PresenceChanged(ctx context.Context, accountID string) error {
 	rows, err := s.pool.Query(ctx, `SELECT DISTINCT s.account_id, s.namespace
-		FROM friendships f
+		FROM visible_friendships f
 		JOIN adapter_sessions s
 		  ON s.account_id = CASE WHEN f.requester_id = $1 THEN f.addressee_id ELSE f.requester_id END
 		WHERE f.state = 'accepted' AND (f.requester_id = $1 OR f.addressee_id = $1)

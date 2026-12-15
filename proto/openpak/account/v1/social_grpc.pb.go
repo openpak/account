@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	Social_RequestFriend_FullMethodName        = "/openpak.account.v1.Social/RequestFriend"
 	Social_AcceptFriend_FullMethodName         = "/openpak.account.v1.Social/AcceptFriend"
+	Social_DeclineFriend_FullMethodName        = "/openpak.account.v1.Social/DeclineFriend"
 	Social_RemoveFriend_FullMethodName         = "/openpak.account.v1.Social/RemoveFriend"
 	Social_ListFriends_FullMethodName          = "/openpak.account.v1.Social/ListFriends"
 	Social_ListIncomingRequests_FullMethodName = "/openpak.account.v1.Social/ListIncomingRequests"
@@ -45,7 +46,10 @@ type SocialClient interface {
 	RequestFriend(ctx context.Context, in *RequestFriendRequest, opts ...grpc.CallOption) (*RequestFriendResponse, error)
 	// Accept a pending incoming request. Fails unless pending.
 	AcceptFriend(ctx context.Context, in *AcceptFriendRequest, opts ...grpc.CallOption) (*AcceptFriendResponse, error)
-	// Remove an accepted friendship (either side). Idempotent when absent.
+	// Cancel or decline a pending request in either direction. A stale
+	// decline returns FailedPrecondition and never ends a friendship.
+	DeclineFriend(ctx context.Context, in *RemoveFriendRequest, opts ...grpc.CallOption) (*RemoveFriendResponse, error)
+	// Remove a pending or accepted friendship (either side). Idempotent when absent.
 	RemoveFriend(ctx context.Context, in *RemoveFriendRequest, opts ...grpc.CallOption) (*RemoveFriendResponse, error)
 	// Accepted friends with minimal profile projection.
 	ListFriends(ctx context.Context, in *ListFriendsRequest, opts ...grpc.CallOption) (*ListFriendsResponse, error)
@@ -59,9 +63,8 @@ type SocialClient interface {
 	// message). Consults friendship, blocks, and account status; privacy
 	// broadening beyond friendship is future work (see SP-5 draft).
 	CheckInteraction(ctx context.Context, in *CheckInteractionRequest, opts ...grpc.CallOption) (*CheckInteractionResponse, error)
-	// Block an account (durable, directional). Unfriend effect is explicit:
-	// blocking does not remove an existing friendship row; enforcement still
-	// denies interactions while a block exists.
+	// Block an account (durable, directional). Pending requests are cancelled.
+	// Accepted friends stay hidden and interactions are denied while blocked.
 	Block(ctx context.Context, in *BlockRequest, opts ...grpc.CallOption) (*BlockResponse, error)
 	Unblock(ctx context.Context, in *UnblockRequest, opts ...grpc.CallOption) (*UnblockResponse, error)
 	// The accounts account_id has blocked, newest first (the blocker's own
@@ -91,6 +94,16 @@ func (c *socialClient) AcceptFriend(ctx context.Context, in *AcceptFriendRequest
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AcceptFriendResponse)
 	err := c.cc.Invoke(ctx, Social_AcceptFriend_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *socialClient) DeclineFriend(ctx context.Context, in *RemoveFriendRequest, opts ...grpc.CallOption) (*RemoveFriendResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveFriendResponse)
+	err := c.cc.Invoke(ctx, Social_DeclineFriend_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -200,7 +213,10 @@ type SocialServer interface {
 	RequestFriend(context.Context, *RequestFriendRequest) (*RequestFriendResponse, error)
 	// Accept a pending incoming request. Fails unless pending.
 	AcceptFriend(context.Context, *AcceptFriendRequest) (*AcceptFriendResponse, error)
-	// Remove an accepted friendship (either side). Idempotent when absent.
+	// Cancel or decline a pending request in either direction. A stale
+	// decline returns FailedPrecondition and never ends a friendship.
+	DeclineFriend(context.Context, *RemoveFriendRequest) (*RemoveFriendResponse, error)
+	// Remove a pending or accepted friendship (either side). Idempotent when absent.
 	RemoveFriend(context.Context, *RemoveFriendRequest) (*RemoveFriendResponse, error)
 	// Accepted friends with minimal profile projection.
 	ListFriends(context.Context, *ListFriendsRequest) (*ListFriendsResponse, error)
@@ -214,9 +230,8 @@ type SocialServer interface {
 	// message). Consults friendship, blocks, and account status; privacy
 	// broadening beyond friendship is future work (see SP-5 draft).
 	CheckInteraction(context.Context, *CheckInteractionRequest) (*CheckInteractionResponse, error)
-	// Block an account (durable, directional). Unfriend effect is explicit:
-	// blocking does not remove an existing friendship row; enforcement still
-	// denies interactions while a block exists.
+	// Block an account (durable, directional). Pending requests are cancelled.
+	// Accepted friends stay hidden and interactions are denied while blocked.
 	Block(context.Context, *BlockRequest) (*BlockResponse, error)
 	Unblock(context.Context, *UnblockRequest) (*UnblockResponse, error)
 	// The accounts account_id has blocked, newest first (the blocker's own
@@ -237,6 +252,9 @@ func (UnimplementedSocialServer) RequestFriend(context.Context, *RequestFriendRe
 }
 func (UnimplementedSocialServer) AcceptFriend(context.Context, *AcceptFriendRequest) (*AcceptFriendResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AcceptFriend not implemented")
+}
+func (UnimplementedSocialServer) DeclineFriend(context.Context, *RemoveFriendRequest) (*RemoveFriendResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeclineFriend not implemented")
 }
 func (UnimplementedSocialServer) RemoveFriend(context.Context, *RemoveFriendRequest) (*RemoveFriendResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveFriend not implemented")
@@ -318,6 +336,24 @@ func _Social_AcceptFriend_Handler(srv interface{}, ctx context.Context, dec func
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SocialServer).AcceptFriend(ctx, req.(*AcceptFriendRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Social_DeclineFriend_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveFriendRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SocialServer).DeclineFriend(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Social_DeclineFriend_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SocialServer).DeclineFriend(ctx, req.(*RemoveFriendRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -498,6 +534,10 @@ var Social_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AcceptFriend",
 			Handler:    _Social_AcceptFriend_Handler,
+		},
+		{
+			MethodName: "DeclineFriend",
+			Handler:    _Social_DeclineFriend_Handler,
 		},
 		{
 			MethodName: "RemoveFriend",

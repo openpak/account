@@ -34,6 +34,16 @@ func (s *Server) AcceptFriend(ctx context.Context, req *accountv1.AcceptFriendRe
 	return &accountv1.AcceptFriendResponse{State: protoFriendState(st)}, nil
 }
 
+func (s *Server) DeclineFriend(ctx context.Context, req *accountv1.RemoveFriendRequest) (*accountv1.RemoveFriendResponse, error) {
+	if err := s.authorize(ctx); err != nil {
+		return nil, err
+	}
+	if err := s.social.DeclineFriend(ctx, req.GetAccountId(), req.GetOtherId()); err != nil {
+		return nil, mapSocialErr(err)
+	}
+	return &accountv1.RemoveFriendResponse{}, nil
+}
+
 func (s *Server) RemoveFriend(ctx context.Context, req *accountv1.RemoveFriendRequest) (*accountv1.RemoveFriendResponse, error) {
 	if err := s.authorize(ctx); err != nil {
 		return nil, err

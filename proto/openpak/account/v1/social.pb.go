@@ -1515,10 +1515,11 @@ const file_openpak_account_v1_social_proto_rawDesc = "" +
 	"\vFriendState\x12\x1c\n" +
 	"\x18FRIEND_STATE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14FRIEND_STATE_PENDING\x10\x01\x12\x19\n" +
-	"\x15FRIEND_STATE_ACCEPTED\x10\x022\xe4\b\n" +
+	"\x15FRIEND_STATE_ACCEPTED\x10\x022\xc8\t\n" +
 	"\x06Social\x12d\n" +
 	"\rRequestFriend\x12(.openpak.account.v1.RequestFriendRequest\x1a).openpak.account.v1.RequestFriendResponse\x12a\n" +
-	"\fAcceptFriend\x12'.openpak.account.v1.AcceptFriendRequest\x1a(.openpak.account.v1.AcceptFriendResponse\x12a\n" +
+	"\fAcceptFriend\x12'.openpak.account.v1.AcceptFriendRequest\x1a(.openpak.account.v1.AcceptFriendResponse\x12b\n" +
+	"\rDeclineFriend\x12'.openpak.account.v1.RemoveFriendRequest\x1a(.openpak.account.v1.RemoveFriendResponse\x12a\n" +
 	"\fRemoveFriend\x12'.openpak.account.v1.RemoveFriendRequest\x1a(.openpak.account.v1.RemoveFriendResponse\x12^\n" +
 	"\vListFriends\x12&.openpak.account.v1.ListFriendsRequest\x1a'.openpak.account.v1.ListFriendsResponse\x12y\n" +
 	"\x14ListIncomingRequests\x12/.openpak.account.v1.ListIncomingRequestsRequest\x1a0.openpak.account.v1.ListIncomingRequestsResponse\x12y\n" +
@@ -1586,28 +1587,30 @@ var file_openpak_account_v1_social_proto_depIdxs = []int32{
 	26, // 8: openpak.account.v1.ListBlocksResponse.blocked:type_name -> openpak.account.v1.BlockedAccount
 	4,  // 9: openpak.account.v1.Social.RequestFriend:input_type -> openpak.account.v1.RequestFriendRequest
 	6,  // 10: openpak.account.v1.Social.AcceptFriend:input_type -> openpak.account.v1.AcceptFriendRequest
-	8,  // 11: openpak.account.v1.Social.RemoveFriend:input_type -> openpak.account.v1.RemoveFriendRequest
-	10, // 12: openpak.account.v1.Social.ListFriends:input_type -> openpak.account.v1.ListFriendsRequest
-	13, // 13: openpak.account.v1.Social.ListIncomingRequests:input_type -> openpak.account.v1.ListIncomingRequestsRequest
-	14, // 14: openpak.account.v1.Social.ListOutgoingRequests:input_type -> openpak.account.v1.ListOutgoingRequestsRequest
-	17, // 15: openpak.account.v1.Social.GetRelationship:input_type -> openpak.account.v1.GetRelationshipRequest
-	19, // 16: openpak.account.v1.Social.CheckInteraction:input_type -> openpak.account.v1.CheckInteractionRequest
-	21, // 17: openpak.account.v1.Social.Block:input_type -> openpak.account.v1.BlockRequest
-	23, // 18: openpak.account.v1.Social.Unblock:input_type -> openpak.account.v1.UnblockRequest
-	25, // 19: openpak.account.v1.Social.ListBlocks:input_type -> openpak.account.v1.ListBlocksRequest
-	5,  // 20: openpak.account.v1.Social.RequestFriend:output_type -> openpak.account.v1.RequestFriendResponse
-	7,  // 21: openpak.account.v1.Social.AcceptFriend:output_type -> openpak.account.v1.AcceptFriendResponse
-	9,  // 22: openpak.account.v1.Social.RemoveFriend:output_type -> openpak.account.v1.RemoveFriendResponse
-	11, // 23: openpak.account.v1.Social.ListFriends:output_type -> openpak.account.v1.ListFriendsResponse
-	16, // 24: openpak.account.v1.Social.ListIncomingRequests:output_type -> openpak.account.v1.ListIncomingRequestsResponse
-	15, // 25: openpak.account.v1.Social.ListOutgoingRequests:output_type -> openpak.account.v1.ListOutgoingRequestsResponse
-	18, // 26: openpak.account.v1.Social.GetRelationship:output_type -> openpak.account.v1.GetRelationshipResponse
-	20, // 27: openpak.account.v1.Social.CheckInteraction:output_type -> openpak.account.v1.CheckInteractionResponse
-	22, // 28: openpak.account.v1.Social.Block:output_type -> openpak.account.v1.BlockResponse
-	24, // 29: openpak.account.v1.Social.Unblock:output_type -> openpak.account.v1.UnblockResponse
-	27, // 30: openpak.account.v1.Social.ListBlocks:output_type -> openpak.account.v1.ListBlocksResponse
-	20, // [20:31] is the sub-list for method output_type
-	9,  // [9:20] is the sub-list for method input_type
+	8,  // 11: openpak.account.v1.Social.DeclineFriend:input_type -> openpak.account.v1.RemoveFriendRequest
+	8,  // 12: openpak.account.v1.Social.RemoveFriend:input_type -> openpak.account.v1.RemoveFriendRequest
+	10, // 13: openpak.account.v1.Social.ListFriends:input_type -> openpak.account.v1.ListFriendsRequest
+	13, // 14: openpak.account.v1.Social.ListIncomingRequests:input_type -> openpak.account.v1.ListIncomingRequestsRequest
+	14, // 15: openpak.account.v1.Social.ListOutgoingRequests:input_type -> openpak.account.v1.ListOutgoingRequestsRequest
+	17, // 16: openpak.account.v1.Social.GetRelationship:input_type -> openpak.account.v1.GetRelationshipRequest
+	19, // 17: openpak.account.v1.Social.CheckInteraction:input_type -> openpak.account.v1.CheckInteractionRequest
+	21, // 18: openpak.account.v1.Social.Block:input_type -> openpak.account.v1.BlockRequest
+	23, // 19: openpak.account.v1.Social.Unblock:input_type -> openpak.account.v1.UnblockRequest
+	25, // 20: openpak.account.v1.Social.ListBlocks:input_type -> openpak.account.v1.ListBlocksRequest
+	5,  // 21: openpak.account.v1.Social.RequestFriend:output_type -> openpak.account.v1.RequestFriendResponse
+	7,  // 22: openpak.account.v1.Social.AcceptFriend:output_type -> openpak.account.v1.AcceptFriendResponse
+	9,  // 23: openpak.account.v1.Social.DeclineFriend:output_type -> openpak.account.v1.RemoveFriendResponse
+	9,  // 24: openpak.account.v1.Social.RemoveFriend:output_type -> openpak.account.v1.RemoveFriendResponse
+	11, // 25: openpak.account.v1.Social.ListFriends:output_type -> openpak.account.v1.ListFriendsResponse
+	16, // 26: openpak.account.v1.Social.ListIncomingRequests:output_type -> openpak.account.v1.ListIncomingRequestsResponse
+	15, // 27: openpak.account.v1.Social.ListOutgoingRequests:output_type -> openpak.account.v1.ListOutgoingRequestsResponse
+	18, // 28: openpak.account.v1.Social.GetRelationship:output_type -> openpak.account.v1.GetRelationshipResponse
+	20, // 29: openpak.account.v1.Social.CheckInteraction:output_type -> openpak.account.v1.CheckInteractionResponse
+	22, // 30: openpak.account.v1.Social.Block:output_type -> openpak.account.v1.BlockResponse
+	24, // 31: openpak.account.v1.Social.Unblock:output_type -> openpak.account.v1.UnblockResponse
+	27, // 32: openpak.account.v1.Social.ListBlocks:output_type -> openpak.account.v1.ListBlocksResponse
+	21, // [21:33] is the sub-list for method output_type
+	9,  // [9:21] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name

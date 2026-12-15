@@ -22,6 +22,14 @@ For web sign-in, send the account email address or permanent handle in the
 existing `email` field of `POST /v1/login`. See [Handles](docs/handles.md#web-sign-in)
 for matching and recovery rules.
 
+## Friend requests and blocks
+
+Use `Social.DeclineFriend` to decline an incoming request or cancel an outgoing
+one. It cannot remove a friendship accepted in the meantime. Blocking cancels
+pending requests. Accepted friends are hidden until both sides remove their
+blocks. The [event contract](docs/protocol.md#friend-requests-and-blocks)
+covers silent refreshes, retries and deployment order.
+
 ## Operational anomalies
 
 `internal/grpclog` emits a single zero-PII admin-only marker (`[ANOMALY] code=account_heartbeat_not_found_spike sev=warn audience=admin`) on threshold crossings when `/openpak.account.v1.Sessions/Heartbeat` returns `NotFound` at least 20 times in a sliding 1-minute window (at most once per window while sustained).
