@@ -46,6 +46,19 @@ console registration both require a handle; there is no pending-account bypass.
 The older Go registration helpers are for older fixtures only. New transports
 must call RegisterWithHandle.
 
+## Web sign-in
+
+`POST /v1/login` accepts an email address or the permanent handle in the
+`email` field. For an active account, `AuroraOne`, `auroraone` and `@AuroraOne`
+all select the same account. Display names cannot be used to sign in.
+The account password, [second factor](two-factor.md) and account limits
+apply equally to both forms. Unknown and inactive handles return the same
+failure as a wrong password.
+
+Use the email address to restore a closed account or recover a password.
+Accounts without handles can continue signing in by email. This change
+leaves gRPC credential verification and console sign-in contracts unchanged.
+
 ## Network contract
 
 Use the handle verbatim as Wii U NNID, Xbox/Xbox 360 gamertag, and PlayStation

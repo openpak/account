@@ -256,6 +256,23 @@ func (s *Service) checkFactor(ctx context.Context, tx pgx.Tx, accountID, code, r
 	return usedRecovery, err
 }
 
+// BeginWebLogin permits an active account's handle on the web sign-in
+// route. Closed accounts use their email for the existing restore flow.
+// Check the current handle and password hash on the same row, without
+// resolving a mutable email or returning the address to the caller.
+func (s *Service) BeginWebLogin(ctx context.Context, identifier, password string) (string, string, *Account, error) {
+	handle, ok := loginHandle(identifier)
+	if !ok {
+		return s.BeginLogin(ctx, identifier, password)
+	}
+	row := s.pool.QueryRow(ctx, credentialFields+" WHERE lower(handle)=lower($1) AND status='active'", handle)
+	acct, err := s.verifyCredentialRow(ctx, row, password)
+	if err != nil {
+		return "", "", nil, err
+	}
+	return s.startLogin(ctx, acct)
+}
+
 // BeginLogin checks email and password. Without a second factor it creates
 // the session as Login always did; with one it creates no session and returns
 // a short-lived challenge for CompleteLogin instead.
@@ -264,12 +281,16 @@ func (s *Service) BeginLogin(ctx context.Context, email, password string) (sessi
 	if err != nil {
 		return "", "", nil, err
 	}
+	return s.startLogin(ctx, acct)
+}
+
+func (s *Service) startLogin(ctx context.Context, acct *Account) (string, string, *Account, error) {
 	on, err := s.TwoFactorEnabled(ctx, acct.ID)
 	if err != nil {
 		return "", "", nil, err
 	}
 	if on {
-		challenge, err = randomToken()
+		challenge, err := randomToken()
 		if err != nil {
 			return "", "", nil, err
 		}
@@ -279,7 +300,7 @@ func (s *Service) BeginLogin(ctx context.Context, email, password string) (sessi
 		}
 		return "", challenge, acct, nil
 	}
-	sessionToken, err = s.createSession(ctx, acct.ID)
+	sessionToken, err := s.createSession(ctx, acct.ID)
 	if err != nil {
 		return "", "", nil, err
 	}

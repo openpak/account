@@ -61,14 +61,19 @@ func TestTwoFactor(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	login := func() string {
+	if err := ident.ClaimHandle(ctx, id, "SecondFactor"); err != nil {
+		t.Fatal(err)
+	}
+	loginAs := func(name string) string {
 		t.Helper()
-		rec, body := call(t, h, "POST", "/v1/login", "", `{"email":"2fa@example.com","password":"correct horse battery"}`)
+		rec, body := call(t, h, "POST", "/v1/login", "", `{"email":"`+name+`","password":"correct horse battery"}`)
 		if rec.Code != http.StatusAccepted || body["two_factor_required"] != true || sessionCookie(rec) != "" {
 			t.Fatalf("login with 2fa: %d %v", rec.Code, body)
 		}
 		return body["challenge"].(string)
 	}
+
+	login := func() string { return loginAs("2fa@example.com") }
 
 	// Enrolment.
 	if rec, _ := call(t, h, "POST", "/v1/2fa/setup", sess, `{"password":"wrong password 1"}`); rec.Code != http.StatusForbidden {
@@ -110,7 +115,7 @@ func TestTwoFactor(t *testing.T) {
 	}
 
 	// Sign-in: the code used to enable cannot be replayed; the next one works.
-	ch := login()
+	ch := loginAs("@secondfactor")
 	if rec, _ := call(t, h, "POST", "/v1/login/2fa", "", `{"challenge":"`+ch+`","code":"`+totpAt(t, secret, now)+`"}`); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("replayed code: %d", rec.Code)
 	}
@@ -139,7 +144,7 @@ func TestTwoFactor(t *testing.T) {
 
 	// Rate limit: five wrong codes lock the second factor for every path.
 	resetFailures()
-	ch = login()
+	ch = loginAs("SecondFactor")
 	for i := 0; i < 5; i++ {
 		if rec, _ := call(t, h, "POST", "/v1/login/2fa", "", `{"challenge":"`+ch+`","code":"000000"}`); rec.Code != http.StatusUnauthorized {
 			t.Fatalf("wrong code %d: %d", i, rec.Code)

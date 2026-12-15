@@ -406,16 +406,21 @@ func (s *Service) Login(ctx context.Context, email, password string) (sessionTok
 // the internal verification contract (PRD §7): adapters receive status only;
 // no session, token, or hash ever crosses the boundary.
 func (s *Service) VerifyCredentials(ctx context.Context, email, password string) (*Account, error) {
-	normalized := normalizeEmail(email)
+	row := s.pool.QueryRow(ctx, credentialFields+" WHERE email_normalized = $1", normalizeEmail(email))
+	return s.verifyCredentialRow(ctx, row, password)
+}
+
+const credentialFields = `SELECT id, password_hash, pepper_gen, status, email_verified_at, country, birthday, erase_after
+	FROM accounts`
+
+func (s *Service) verifyCredentialRow(ctx context.Context, row pgx.Row, password string) (*Account, error) {
 	var id, hash, country string
 	var gen int16
 	var status Status
 	var verifiedAt *time.Time
 	var birthday *time.Time
 	var eraseAfter *time.Time
-	err := s.pool.QueryRow(ctx, `SELECT id, password_hash, pepper_gen, status, email_verified_at, country, birthday, erase_after
-		FROM accounts WHERE email_normalized = $1`, normalized).
-		Scan(&id, &hash, &gen, &status, &verifiedAt, &country, &birthday, &eraseAfter)
+	err := row.Scan(&id, &hash, &gen, &status, &verifiedAt, &country, &birthday, &eraseAfter)
 	if errors.Is(err, pgx.ErrNoRows) {
 		// Equalize timing by performing a dummy bcrypt comparison.
 		s.dummyCompare(password)

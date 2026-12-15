@@ -27,3 +27,16 @@ func TestValidateHandle(t *testing.T) {
 		}
 	}
 }
+
+func TestLoginHandle(t *testing.T) {
+	for _, raw := range []string{"AuroraOne", "@AuroraOne", " @AuroraOne  "} {
+		if got, ok := loginHandle(raw); !ok || got != "AuroraOne" {
+			t.Errorf("loginHandle(%q) = %q, %t", raw, got, ok)
+		}
+	}
+	for _, raw := range []string{"", "@", "short", "123456", "Aurora One", "@@AuroraOne", "@ AuroraOne", "AuroraOne@example.org", "AuroŕaOne"} {
+		if _, ok := loginHandle(raw); ok {
+			t.Errorf("treated %q as handle", raw)
+		}
+	}
+}

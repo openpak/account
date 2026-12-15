@@ -129,3 +129,56 @@ func TestConcurrentHandleRegistration(t *testing.T) {
 		t.Fatal(won, lost)
 	}
 }
+
+func TestWebHandleLogin(t *testing.T) {
+	ident, h, _ := webEnv(t)
+	ctx := context.Background()
+	const password = "correct horse battery"
+	a, _, err := ident.RegisterWithHandle(ctx, "handle@example.com", password, "DisplayOnly", "AuroraOne", identity.Profile{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{" @AURORAONE ", "auroraOne", "HANDLE@example.com"} {
+		rec, body := call(t, h, "POST", "/v1/login", "", fmt.Sprintf(`{"email":%q,"password":%q}`, name, password))
+		if rec.Code != 200 || body["account_id"] != a.ID || sessionCookie(rec) == "" {
+			t.Fatalf("login %q: %d", name, rec.Code)
+		}
+		session, err := ident.SessionAccount(ctx, sessionCookie(rec))
+		if err != nil || session.ID != a.ID {
+			t.Fatalf("login %q returned wrong session: %v", name, err)
+		}
+	}
+
+	rejected := func(name, pw string) {
+		t.Helper()
+		rec, body := call(t, h, "POST", "/v1/login", "", fmt.Sprintf(`{"email":%q,"password":%q}`, name, pw))
+		if rec.Code != 401 || body["error"] != "invalid credentials" || sessionCookie(rec) != "" {
+			t.Fatalf("login %q should give generic rejection, got %d", name, rec.Code)
+		}
+	}
+	rejected("AuroraOne", "incorrect password")
+	rejected("DisplayOnly", password)
+	rejected("@@AuroraOne", password)
+	if _, err := ident.VerifyCredentials(ctx, "AuroraOne", password); !errors.Is(err, identity.ErrBadCredentials) {
+		t.Fatalf("internal verification should stay email-only: %v", err)
+	}
+	if err := ident.SetBanned(ctx, a.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	rejected("@AuroraOne", password)
+	if err := ident.SetBanned(ctx, a.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := ident.RequestDeletion(ctx, a.ID); err != nil {
+		t.Fatal(err)
+	}
+	rejected("AuroraOne", password)
+	rec, _ := call(t, h, "POST", "/v1/login/restore", "", `{"email":"AuroraOne","password":"correct horse battery"}`)
+	if rec.Code != 401 || sessionCookie(rec) != "" {
+		t.Fatalf("restore should require email, got %d", rec.Code)
+	}
+	if err := ident.FinalizeDeletion(ctx, a.ID); err != nil {
+		t.Fatal(err)
+	}
+	rejected("AuroraOne", password)
+}

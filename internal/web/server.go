@@ -309,7 +309,8 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req) {
 		return
 	}
-	s.finishLogin(w, r, req.Email, req.Password)
+	token, challenge, acct, err := s.identity.BeginWebLogin(r.Context(), req.Email, req.Password)
+	writeLoginResult(w, token, challenge, acct, err)
 }
 
 // handleLoginRestore reopens a closed account within its grace period, then
@@ -332,14 +333,14 @@ func (s *Server) handleLoginRestore(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "invalid credentials")
 		return
 	}
-	s.finishLogin(w, r, req.Email, req.Password)
+	token, challenge, acct, err := s.identity.BeginLogin(r.Context(), req.Email, req.Password)
+	writeLoginResult(w, token, challenge, acct, err)
 }
 
-// finishLogin is the shared tail of /v1/login and /v1/login/restore. A closed,
+// writeLoginResult is the shared tail of /v1/login and /v1/login/restore. A closed,
 // still restorable account answers 409 with its erasure date, and only to a
 // caller who gave the right password.
-func (s *Server) finishLogin(w http.ResponseWriter, r *http.Request, email, password string) {
-	token, challenge, acct, err := s.identity.BeginLogin(r.Context(), email, password)
+func writeLoginResult(w http.ResponseWriter, token, challenge string, acct *identity.Account, err error) {
 	var pending *identity.PendingDeletionError
 	if errors.As(err, &pending) {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": "account closed", "deletion_pending": true,

@@ -104,6 +104,13 @@ func (s *Service) ClaimHandle(ctx context.Context, accountID, handle string) err
 	})
 }
 
+// loginHandle accepts one optional @ and the stored handle format. New-name
+// reservation and moderation rules must never lock a current owner out.
+func loginHandle(identifier string) (string, bool) {
+	handle := strings.TrimPrefix(strings.TrimSpace(identifier), "@")
+	return handle, handlePattern.MatchString(handle)
+}
+
 // ResolveHandle resolves active accounts only. A retired or held handle never
 // resolves to its previous owner, and availability never exposes that owner.
 func (s *Service) ResolveHandle(ctx context.Context, handle string) (string, error) {

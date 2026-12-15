@@ -18,6 +18,10 @@ OpenPak's Account Server.
 | gRPC (internal) | Identity, Links, Social, Sessions, Invitations, Events, Registration, Federation, Moderation, Media and Mii contracts, internal-key authenticated |
 | HTTP | JSON web and API routes: register, verify, login, sessions, recovery, whoami, email change, 2FA |
 
+For web sign-in, send the account email address or permanent handle in the
+existing `email` field of `POST /v1/login`. See [Handles](docs/handles.md#web-sign-in)
+for matching and recovery rules.
+
 ## Operational anomalies
 
 `internal/grpclog` emits a single zero-PII admin-only marker (`[ANOMALY] code=account_heartbeat_not_found_spike sev=warn audience=admin`) on threshold crossings when `/openpak.account.v1.Sessions/Heartbeat` returns `NotFound` at least 20 times in a sliding 1-minute window (at most once per window while sustained).

@@ -14,6 +14,10 @@ enrolment.
 | `POST /v1/login` | `{"email","password"}` | with 2FA: `202 {"two_factor_required":true,"challenge"}` and **no cookie** |
 | `POST /v1/login/2fa` | `{"challenge","code"}` or `{"challenge","recovery_code"}` | `200` + cookie; 401 wrong code or dead challenge |
 
+The `email` field on `POST /v1/login` also accepts an active account’s
+[handle](handles.md#web-sign-in). Email and handle sign-ins share the
+same per-account failure counter.
+
 Setup asks for the password even though the caller is signed in. Otherwise a
 borrowed session could tie the account to someone else's phone and lock the
 owner out. Calling setup again before enabling replaces the pending secret.
