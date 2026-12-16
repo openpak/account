@@ -211,6 +211,7 @@ func run() error {
 	// key (ACCOUNT_ROUTING_KEY), never the internal key. Unset: refused.
 	httpMux := http.NewServeMux()
 	httpMux.Handle("GET /internal/v1/title-activity", sessSvc.ActivityHandler(internalKey))
+	httpMux.Handle("GET /internal/v1/active-sessions", sessSvc.ActiveSessionsHandler(internalKey))
 	httpMux.Handle("/internal/v1/routing", federation.RoutingHandler(fedSvc, os.Getenv("ACCOUNT_ROUTING_KEY")))
 	httpMux.Handle("/internal/v1/routing/", federation.RoutingHandler(fedSvc, os.Getenv("ACCOUNT_ROUTING_KEY")))
 	httpMux.Handle("/", web.New(ident, m, os.Getenv("ACCOUNT_PUBLIC_BASE_URL"), os.Getenv("ACCOUNT_EMAIL_LINK_BASE")))

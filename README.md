@@ -16,7 +16,7 @@ OpenPak's Account Server.
 | Endpoint | What |
 | --- | --- |
 | gRPC (internal) | Identity, Links, Social, Sessions, Invitations, Events, Registration, Federation, Moderation, Media and Mii contracts, internal-key authenticated |
-| HTTP | JSON web and API routes: register, verify, login, sessions, recovery, whoami, email change, 2FA |
+| HTTP | JSON web and API routes: register, verify, login, sessions, recovery, whoami, email change, 2FA, plus internal HMAC-scoped `GET /internal/v1/title-activity` and `GET /internal/v1/active-sessions` (for staff lobby inspection) |
 
 For web sign-in, send the account email address or permanent handle in the
 existing `email` field of `POST /v1/login`. See [Handles](docs/handles.md#web-sign-in)
