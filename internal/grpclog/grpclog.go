@@ -70,9 +70,19 @@ var readCounts = map[string]*atomic.Int64{
 	"/openpak.account.v1.Links/GetLinkBySubject":       {},
 	"/openpak.account.v1.Links/GetActiveLinkByAccount": {},
 	"/openpak.account.v1.Identity/GetAccount":          {},
+	"/openpak.account.v1.Identity/ListAccounts":        {},
 	"/openpak.account.v1.Mii/GetMii":                   {},
 	"/openpak.account.v1.Sessions/GetPlayHistory":      {},
+	"/openpak.account.v1.Sessions/Heartbeat":           {},
+	"/openpak.account.v1.Sessions/GetPlayerCounts":     {},
+	"/openpak.account.v1.Sessions/GetPresence":         {},
+	"/openpak.account.v1.Social/GetRelationship":       {},
+	"/openpak.account.v1.Social/ListFriends":           {},
+	"/openpak.account.v1.Social/ListIncomingRequests":  {},
+	"/openpak.account.v1.Social/ListOutgoingRequests":  {},
 }
+
+const getMiiMethod = "/openpak.account.v1.Mii/GetMii"
 
 var (
 	pollCount atomic.Int64
@@ -101,17 +111,18 @@ func Unary(ctx context.Context, req any, info *grpc.UnaryServerInfo, h grpc.Unar
 	}
 	start := time.Now()
 	resp, err := h(ctx, req)
-	if c := readCounts[info.FullMethod]; err == nil && c != nil && time.Since(start) < time.Second {
+	code := status.Code(err)
+	if c := readCounts[info.FullMethod]; c != nil && time.Since(start) < time.Second &&
+		(err == nil || (code == codes.NotFound && info.FullMethod == getMiiMethod)) {
 		pollOnce.Do(func() { go summarise() })
 		c.Add(1)
-		return resp, nil
+		return resp, err
 	}
 	if err == nil && isPoll(info.FullMethod) {
 		pollOnce.Do(func() { go summarise() })
 		pollCount.Add(1)
 		return resp, err
 	}
-	code := status.Code(err)
 	slog.Info("grpc", "method", info.FullMethod, "code", code.String(),
 		"ms", time.Since(start).Milliseconds())
 	if info.FullMethod == heartbeatMethod && code == codes.NotFound && heartbeatNotFoundSpike.record(time.Now()) {

@@ -76,6 +76,14 @@ func TestReadsKeepErrors(t *testing.T) {
 			t.Errorf("missing failure: %s", m)
 		}
 	}
+	// GetMii NotFound is an expected miss and should also be summarized rather than logged per call.
+	miiInfo := &grpc.UnaryServerInfo{FullMethod: getMiiMethod}
+	beforeMii := readCounts[getMiiMethod].Load()
+	buf.Reset()
+	_, _ = Unary(context.Background(), nil, miiInfo, func(context.Context, any) (any, error) { return nil, status.Error(codes.NotFound, "none") })
+	if buf.Len() != 0 || readCounts[getMiiMethod].Load() != beforeMii+1 {
+		t.Errorf("GetMii NotFound should be counted, got %q", buf.String())
+	}
 }
 
 func TestHeartbeatNotFoundSpikeDetector(t *testing.T) {
