@@ -233,6 +233,10 @@ func (s *Service) RemoveFriend(ctx context.Context, accountID, otherID string) e
 }
 
 // ListFriends returns accepted friends with minimal profile projection.
+// Official accounts (e.g. PakkaOfficial) stay accepted friends in the canonical
+// graph (GetRelationship, CheckInteraction, RemoveFriend/Block protection) but
+// are omitted from players' visible friend lists so consoles, web, and the app
+// stay uncluttered.
 func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, error) {
 	if !uuidRe.MatchString(accountID) {
 		return nil, ErrInvalid
@@ -245,7 +249,7 @@ func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, 
 		))::bigint,0), extract(epoch FROM fr.since)::bigint, acc.is_official FROM (
 		SELECT CASE WHEN requester_id=$1 THEN addressee_id ELSE requester_id END AS other, updated_at AS since
 		FROM friendships WHERE state='accepted' AND (requester_id=$1 OR addressee_id=$1)
-	) fr JOIN accounts acc ON acc.id = fr.other AND acc.status NOT IN ('deleted','deletion_pending') ORDER BY acc.is_official DESC, acc.display_name`, accountID)
+	) fr JOIN accounts acc ON acc.id = fr.other AND acc.status NOT IN ('deleted','deletion_pending') AND acc.is_official = false ORDER BY acc.display_name`, accountID)
 	if err != nil {
 		return nil, err
 	}

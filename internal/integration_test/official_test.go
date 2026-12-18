@@ -52,8 +52,16 @@ func TestOfficialAccountLifecycleAndProtection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListFriends bob: %v", err)
 	}
-	if len(bobFriends.GetFriends()) != 1 || bobFriends.GetFriends()[0].GetAccountId() != pakka.ID || !bobFriends.GetFriends()[0].GetIsOfficial() {
-		t.Fatalf("bob friends = %+v, want [pakka official]", bobFriends.GetFriends())
+	if len(bobFriends.GetFriends()) != 0 {
+		t.Fatalf("bob visible friends = %+v, want empty (official friend hidden)", bobFriends.GetFriends())
+	}
+	bobRel, err := socC.GetRelationship(ctx, &accountv1.GetRelationshipRequest{AccountId: bob.ID, OtherId: pakka.ID})
+	if err != nil || bobRel.GetRelationship() != accountv1.Relationship_RELATIONSHIP_FRIENDS {
+		t.Fatalf("bob->pakka relationship = (%+v, %v), want FRIENDS", bobRel, err)
+	}
+	pakkaFriends, err := socC.ListFriends(ctx, &accountv1.ListFriendsRequest{AccountId: pakka.ID})
+	if err != nil || len(pakkaFriends.GetFriends()) != 1 || pakkaFriends.GetFriends()[0].GetAccountId() != bob.ID {
+		t.Fatalf("pakka friends = (%+v, %v), want [bob]", pakkaFriends.GetFriends(), err)
 	}
 	// Verify no friend_requested / friend_accepted toast events fired for Bob.
 	evAfterBob, err := evC.PollEvents(ctx, &accountv1.PollEventsRequest{SinceVersion: evBefore.GetMaxVersion(), Limit: 100})
@@ -83,8 +91,16 @@ func TestOfficialAccountLifecycleAndProtection(t *testing.T) {
 		t.Fatalf("BackfillOfficialFriends second = (%d, %v), want (0, nil)", n2, err)
 	}
 	aliceFriends, err := socC.ListFriends(ctx, &accountv1.ListFriendsRequest{AccountId: alice.ID})
-	if err != nil || len(aliceFriends.GetFriends()) != 1 || aliceFriends.GetFriends()[0].GetAccountId() != pakka.ID {
-		t.Fatalf("alice friends = %+v, err = %v", aliceFriends.GetFriends(), err)
+	if err != nil || len(aliceFriends.GetFriends()) != 0 {
+		t.Fatalf("alice visible friends = (%+v, %v), want empty (official friend hidden)", aliceFriends.GetFriends(), err)
+	}
+	aliceRel, err := socC.GetRelationship(ctx, &accountv1.GetRelationshipRequest{AccountId: alice.ID, OtherId: pakka.ID})
+	if err != nil || aliceRel.GetRelationship() != accountv1.Relationship_RELATIONSHIP_FRIENDS {
+		t.Fatalf("alice->pakka relationship = (%+v, %v), want FRIENDS", aliceRel, err)
+	}
+	pakkaFriends2, err := socC.ListFriends(ctx, &accountv1.ListFriendsRequest{AccountId: pakka.ID})
+	if err != nil || len(pakkaFriends2.GetFriends()) != 2 {
+		t.Fatalf("pakka friends after backfill = (%+v, %v), want 2", pakkaFriends2.GetFriends(), err)
 	}
 	evAfterBackfill, err := evC.PollEvents(ctx, &accountv1.PollEventsRequest{SinceVersion: evAfterBob.GetMaxVersion(), Limit: 100})
 	if err != nil {
