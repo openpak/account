@@ -80,7 +80,7 @@ func New(pool *pgxpool.Pool, emitter Emitter) *Service {
 // RequestFriend creates a pending friendship request. Idempotent while
 // pending or accepted for the same pair and direction.
 func (s *Service) RequestFriend(ctx context.Context, requesterID, addresseeID, idempotencyKey string) (*Friendship, error) {
-	if requesterID == "" || addresseeID == "" {
+	if !uuidRe.MatchString(requesterID) || !uuidRe.MatchString(addresseeID) {
 		return nil, ErrInvalid
 	}
 	if requesterID == addresseeID {
@@ -156,6 +156,9 @@ func (s *Service) RequestFriend(ctx context.Context, requesterID, addresseeID, i
 // AcceptFriend accepts a pending incoming request. Idempotent when already
 // accepted.
 func (s *Service) AcceptFriend(ctx context.Context, addresseeID, requesterID, _ string) (State, error) {
+	if !uuidRe.MatchString(addresseeID) || !uuidRe.MatchString(requesterID) {
+		return "", ErrInvalid
+	}
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return "", err
@@ -196,7 +199,7 @@ var ErrNotFound = errors.New("social: not found")
 // RemoveFriend ends a pending or accepted friendship from either side.
 // Idempotent when absent or already removed.
 func (s *Service) RemoveFriend(ctx context.Context, accountID, otherID string) error {
-	if accountID == "" || otherID == "" {
+	if !uuidRe.MatchString(accountID) || !uuidRe.MatchString(otherID) {
 		return ErrInvalid
 	}
 	tx, err := s.pool.Begin(ctx)
@@ -231,6 +234,9 @@ func (s *Service) RemoveFriend(ctx context.Context, accountID, otherID string) e
 
 // ListFriends returns accepted friends with minimal profile projection.
 func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, error) {
+	if !uuidRe.MatchString(accountID) {
+		return nil, ErrInvalid
+	}
 	rows, err := s.pool.Query(ctx, `SELECT other, acc.display_name,
 		coalesce(extract(epoch FROM greatest(
 		 (SELECT max(created_at) FROM sessions WHERE account_id=fr.other),
@@ -257,6 +263,9 @@ func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, 
 
 // ListIncomingRequests returns accounts with a pending request to accountID.
 func (s *Service) ListIncomingRequests(ctx context.Context, accountID string) ([]Friend, error) {
+	if !uuidRe.MatchString(accountID) {
+		return nil, ErrInvalid
+	}
 	rows, err := s.pool.Query(ctx, `SELECT f.requester_id, acc.display_name, acc.is_official
 		FROM friendships f JOIN accounts acc ON acc.id = f.requester_id AND acc.status NOT IN ('deleted','deletion_pending')
 		WHERE f.addressee_id=$1 AND f.state='pending' ORDER BY f.created_at`, accountID)
@@ -278,6 +287,9 @@ func (s *Service) ListIncomingRequests(ctx context.Context, accountID string) ([
 // GetRelationship returns account's relationship viewpoint on other. Blocks
 // take precedence over friendship rows.
 func (s *Service) GetRelationship(ctx context.Context, accountID, otherID string) (Relationship, error) {
+	if !uuidRe.MatchString(accountID) || !uuidRe.MatchString(otherID) {
+		return RelNone, ErrInvalid
+	}
 	var bSelf, bOther bool
 	if err := s.pool.QueryRow(ctx, `SELECT
 			EXISTS(SELECT 1 FROM account_blocks WHERE blocker_id=$1 AND blocked_id=$2),
@@ -364,7 +376,7 @@ func CheckInteractionQ(ctx context.Context, q Querier, actorID, targetID string)
 
 // CheckInteractionKindQ is the kind-aware form of CheckInteractionQ.
 func CheckInteractionKindQ(ctx context.Context, q Querier, actorID, targetID, kind string) (bool, string, error) {
-	if actorID == "" || targetID == "" {
+	if !uuidRe.MatchString(actorID) || !uuidRe.MatchString(targetID) {
 		return false, "invalid", ErrInvalid
 	}
 	if actorID == targetID {
@@ -414,7 +426,7 @@ func CheckInteractionKindQ(ctx context.Context, q Querier, actorID, targetID, ki
 
 // Block records a directional block. Idempotent. Rejects blocking official accounts.
 func (s *Service) Block(ctx context.Context, blockerID, blockedID string) error {
-	if blockerID == "" || blockedID == "" {
+	if !uuidRe.MatchString(blockerID) || !uuidRe.MatchString(blockedID) {
 		return ErrInvalid
 	}
 	if blockerID == blockedID {
@@ -468,7 +480,7 @@ var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[
 
 // Unblock removes a directional block. Idempotent.
 func (s *Service) Unblock(ctx context.Context, blockerID, blockedID string) error {
-	if blockerID == "" || blockedID == "" {
+	if !uuidRe.MatchString(blockerID) || !uuidRe.MatchString(blockedID) {
 		return ErrInvalid
 	}
 	_, err := s.pool.Exec(ctx, `DELETE FROM account_blocks WHERE blocker_id=$1 AND blocked_id=$2`,
@@ -611,6 +623,9 @@ func (s *Service) BackfillOfficialFriends(ctx context.Context) (int, error) {
 
 // ListOutgoingRequests returns pending requests the account sent.
 func (s *Service) ListOutgoingRequests(ctx context.Context, accountID string) ([]Friend, error) {
+	if !uuidRe.MatchString(accountID) {
+		return nil, ErrInvalid
+	}
 	rows, err := s.pool.Query(ctx, `SELECT f.addressee_id, acc.display_name, acc.is_official
 		FROM friendships f JOIN accounts acc ON acc.id = f.addressee_id AND acc.status NOT IN ('deleted','deletion_pending')
 		WHERE f.requester_id=$1 AND f.state='pending' ORDER BY f.created_at`, accountID)
