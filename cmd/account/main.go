@@ -91,8 +91,22 @@ func run() error {
 		return errors.New("invalid ACCOUNT_DELETION_GRACE: want a positive duration such as 720h")
 	}
 	ident.SetDeletionGrace(grace)
+	if cfg.OfficialAccountID != "" {
+		if err := ident.SetOfficial(ctx, cfg.OfficialAccountID, true); err != nil {
+			if errors.Is(err, identity.ErrNotFound) {
+				log.Printf("account: ACCOUNT_OFFICIAL_ACCOUNT_ID=%s not found (skipping mark)", cfg.OfficialAccountID)
+			} else {
+				return fmt.Errorf("mark official account: %w", err)
+			}
+		}
+	}
 	lnks := links.New(pool, evSvc)
 	socSvc := social.New(pool, evSvc)
+	if n, err := socSvc.BackfillOfficialFriends(ctx); err != nil {
+		return err
+	} else if n > 0 {
+		log.Printf("account: official friends backfill linked %d account(s)", n)
+	}
 	sessSvc := sessions.New(pool)
 	// Presence reaches friends as events: a session beginning or ending tells the networks where
 	// the person's friends are online (events.PresenceChanged); a lease that lapses is found by

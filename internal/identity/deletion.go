@@ -124,12 +124,16 @@ func (s *Service) RestoreByPassword(ctx context.Context, email, password string)
 func (s *Service) FinalizeDeletion(ctx context.Context, accountID string) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		var state Status
-		err := tx.QueryRow(ctx, `SELECT status FROM accounts WHERE id=$1 FOR UPDATE`, accountID).Scan(&state)
+		var official bool
+		err := tx.QueryRow(ctx, `SELECT status, is_official FROM accounts WHERE id=$1 FOR UPDATE`, accountID).Scan(&state, &official)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNotFound
 		}
 		if err != nil {
 			return err
+		}
+		if official {
+			return ErrOfficialProtected
 		}
 		if state == StatusDeleted {
 			return nil
@@ -151,6 +155,7 @@ func (s *Service) FinalizeDeletion(ctx context.Context, accountID string) error 
 			`DELETE FROM login_challenges WHERE account_id=$1`,
 			`DELETE FROM account_avatars WHERE account_id=$1`,
 			`DELETE FROM account_miis WHERE account_id=$1`,
+			`DELETE FROM account_preferences WHERE account_id=$1`,
 			`DELETE FROM friendships WHERE requester_id=$1 OR addressee_id=$1`,
 			`DELETE FROM account_blocks WHERE blocker_id=$1 OR blocked_id=$1`,
 			`DELETE FROM invitations WHERE from_id=$1 OR to_id=$1`,

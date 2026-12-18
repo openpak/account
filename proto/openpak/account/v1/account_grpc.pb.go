@@ -34,6 +34,8 @@ const (
 	Identity_VerifyAdapterCredential_FullMethodName = "/openpak.account.v1.Identity/VerifyAdapterCredential"
 	Identity_GetAccount_FullMethodName              = "/openpak.account.v1.Identity/GetAccount"
 	Identity_VerifySecondFactor_FullMethodName      = "/openpak.account.v1.Identity/VerifySecondFactor"
+	Identity_GetPreferences_FullMethodName          = "/openpak.account.v1.Identity/GetPreferences"
+	Identity_UpdatePreferences_FullMethodName       = "/openpak.account.v1.Identity/UpdatePreferences"
 )
 
 // IdentityClient is the client API for Identity service.
@@ -84,6 +86,10 @@ type IdentityClient interface {
 	// ResourceExhausted after 5 wrong codes in 15 minutes (shared with web
 	// sign-in), FailedPrecondition when the account has no second factor.
 	VerifySecondFactor(ctx context.Context, in *VerifySecondFactorRequest, opts ...grpc.CallOption) (*VerifySecondFactorResponse, error)
+	// Read an account's official-account notification and event-gift preferences.
+	GetPreferences(ctx context.Context, in *GetPreferencesRequest, opts ...grpc.CallOption) (*AccountPreferences, error)
+	// Update an account's official-account notification and event-gift preferences.
+	UpdatePreferences(ctx context.Context, in *UpdatePreferencesRequest, opts ...grpc.CallOption) (*AccountPreferences, error)
 }
 
 type identityClient struct {
@@ -244,6 +250,26 @@ func (c *identityClient) VerifySecondFactor(ctx context.Context, in *VerifySecon
 	return out, nil
 }
 
+func (c *identityClient) GetPreferences(ctx context.Context, in *GetPreferencesRequest, opts ...grpc.CallOption) (*AccountPreferences, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AccountPreferences)
+	err := c.cc.Invoke(ctx, Identity_GetPreferences_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *identityClient) UpdatePreferences(ctx context.Context, in *UpdatePreferencesRequest, opts ...grpc.CallOption) (*AccountPreferences, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AccountPreferences)
+	err := c.cc.Invoke(ctx, Identity_UpdatePreferences_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // IdentityServer is the server API for Identity service.
 // All implementations must embed UnimplementedIdentityServer
 // for forward compatibility.
@@ -292,6 +318,10 @@ type IdentityServer interface {
 	// ResourceExhausted after 5 wrong codes in 15 minutes (shared with web
 	// sign-in), FailedPrecondition when the account has no second factor.
 	VerifySecondFactor(context.Context, *VerifySecondFactorRequest) (*VerifySecondFactorResponse, error)
+	// Read an account's official-account notification and event-gift preferences.
+	GetPreferences(context.Context, *GetPreferencesRequest) (*AccountPreferences, error)
+	// Update an account's official-account notification and event-gift preferences.
+	UpdatePreferences(context.Context, *UpdatePreferencesRequest) (*AccountPreferences, error)
 	mustEmbedUnimplementedIdentityServer()
 }
 
@@ -346,6 +376,12 @@ func (UnimplementedIdentityServer) GetAccount(context.Context, *GetAccountReques
 }
 func (UnimplementedIdentityServer) VerifySecondFactor(context.Context, *VerifySecondFactorRequest) (*VerifySecondFactorResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method VerifySecondFactor not implemented")
+}
+func (UnimplementedIdentityServer) GetPreferences(context.Context, *GetPreferencesRequest) (*AccountPreferences, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPreferences not implemented")
+}
+func (UnimplementedIdentityServer) UpdatePreferences(context.Context, *UpdatePreferencesRequest) (*AccountPreferences, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePreferences not implemented")
 }
 func (UnimplementedIdentityServer) mustEmbedUnimplementedIdentityServer() {}
 func (UnimplementedIdentityServer) testEmbeddedByValue()                  {}
@@ -638,6 +674,42 @@ func _Identity_VerifySecondFactor_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Identity_GetPreferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPreferencesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServer).GetPreferences(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Identity_GetPreferences_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServer).GetPreferences(ctx, req.(*GetPreferencesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Identity_UpdatePreferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePreferencesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServer).UpdatePreferences(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Identity_UpdatePreferences_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServer).UpdatePreferences(ctx, req.(*UpdatePreferencesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Identity_ServiceDesc is the grpc.ServiceDesc for Identity service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -704,6 +776,14 @@ var Identity_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "VerifySecondFactor",
 			Handler:    _Identity_VerifySecondFactor_Handler,
+		},
+		{
+			MethodName: "GetPreferences",
+			Handler:    _Identity_GetPreferences_Handler,
+		},
+		{
+			MethodName: "UpdatePreferences",
+			Handler:    _Identity_UpdatePreferences_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

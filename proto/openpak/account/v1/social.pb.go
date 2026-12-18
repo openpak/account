@@ -143,6 +143,7 @@ const (
 	DenialReason_DENIAL_REASON_NOT_FRIENDS      DenialReason = 3
 	DenialReason_DENIAL_REASON_ACCOUNT_INACTIVE DenialReason = 4
 	DenialReason_DENIAL_REASON_SELF             DenialReason = 5
+	DenialReason_DENIAL_REASON_OFFICIAL_ACCOUNT DenialReason = 6
 )
 
 // Enum value maps for DenialReason.
@@ -154,6 +155,7 @@ var (
 		3: "DENIAL_REASON_NOT_FRIENDS",
 		4: "DENIAL_REASON_ACCOUNT_INACTIVE",
 		5: "DENIAL_REASON_SELF",
+		6: "DENIAL_REASON_OFFICIAL_ACCOUNT",
 	}
 	DenialReason_value = map[string]int32{
 		"DENIAL_REASON_UNSPECIFIED":      0,
@@ -162,6 +164,7 @@ var (
 		"DENIAL_REASON_NOT_FRIENDS":      3,
 		"DENIAL_REASON_ACCOUNT_INACTIVE": 4,
 		"DENIAL_REASON_SELF":             5,
+		"DENIAL_REASON_OFFICIAL_ACCOUNT": 6,
 	}
 )
 
@@ -639,6 +642,7 @@ type Friend struct {
 	DisplayName      string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	LastSeenUnix     int64                  `protobuf:"varint,3,opt,name=last_seen_unix,json=lastSeenUnix,proto3" json:"last_seen_unix,omitempty"`             // latest recorded authentication or adapter activity; 0 = unknown
 	FriendsSinceUnix int64                  `protobuf:"varint,4,opt,name=friends_since_unix,json=friendsSinceUnix,proto3" json:"friends_since_unix,omitempty"` // when the friendship was accepted; 0 = unknown
+	IsOfficial       bool                   `protobuf:"varint,5,opt,name=is_official,json=isOfficial,proto3" json:"is_official,omitempty"`                     // true for canonical OpenPak official accounts (e.g. PakkaOfficial)
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -699,6 +703,13 @@ func (x *Friend) GetFriendsSinceUnix() int64 {
 		return x.FriendsSinceUnix
 	}
 	return 0
+}
+
+func (x *Friend) GetIsOfficial() bool {
+	if x != nil {
+		return x.IsOfficial
+	}
+	return false
 }
 
 type ListIncomingRequestsRequest struct {
@@ -1436,13 +1447,15 @@ const file_openpak_account_v1_social_proto_rawDesc = "" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\"K\n" +
 	"\x13ListFriendsResponse\x124\n" +
-	"\afriends\x18\x01 \x03(\v2\x1a.openpak.account.v1.FriendR\afriends\"\x9e\x01\n" +
+	"\afriends\x18\x01 \x03(\v2\x1a.openpak.account.v1.FriendR\afriends\"\xbf\x01\n" +
 	"\x06Friend\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12$\n" +
 	"\x0elast_seen_unix\x18\x03 \x01(\x03R\flastSeenUnix\x12,\n" +
-	"\x12friends_since_unix\x18\x04 \x01(\x03R\x10friendsSinceUnix\"<\n" +
+	"\x12friends_since_unix\x18\x04 \x01(\x03R\x10friendsSinceUnix\x12\x1f\n" +
+	"\vis_official\x18\x05 \x01(\bR\n" +
+	"isOfficial\"<\n" +
 	"\x1bListIncomingRequestsRequest\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\"<\n" +
@@ -1504,14 +1517,15 @@ const file_openpak_account_v1_social_proto_rawDesc = "" +
 	"\x1cINTERACTION_KIND_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19INTERACTION_KIND_DISCOVER\x10\x01\x12\x1b\n" +
 	"\x17INTERACTION_KIND_INVITE\x10\x02\x12\x1c\n" +
-	"\x18INTERACTION_KIND_MESSAGE\x10\x03*\xbe\x01\n" +
+	"\x18INTERACTION_KIND_MESSAGE\x10\x03*\xe2\x01\n" +
 	"\fDenialReason\x12\x1d\n" +
 	"\x19DENIAL_REASON_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15DENIAL_REASON_ALLOWED\x10\x01\x12\x19\n" +
 	"\x15DENIAL_REASON_BLOCKED\x10\x02\x12\x1d\n" +
 	"\x19DENIAL_REASON_NOT_FRIENDS\x10\x03\x12\"\n" +
 	"\x1eDENIAL_REASON_ACCOUNT_INACTIVE\x10\x04\x12\x16\n" +
-	"\x12DENIAL_REASON_SELF\x10\x05*`\n" +
+	"\x12DENIAL_REASON_SELF\x10\x05\x12\"\n" +
+	"\x1eDENIAL_REASON_OFFICIAL_ACCOUNT\x10\x06*`\n" +
 	"\vFriendState\x12\x1c\n" +
 	"\x18FRIEND_STATE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14FRIEND_STATE_PENDING\x10\x01\x12\x19\n" +

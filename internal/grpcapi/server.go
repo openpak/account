@@ -303,6 +303,49 @@ func (s *Server) GetAccount(ctx context.Context, req *accountv1.GetAccountReques
 		Birthday:       a.Birthday,
 		Email:          a.Email,
 		EraseAfterUnix: eraseAfterUnix(ctx, s.identity, a),
+		IsOfficial:     a.IsOfficial,
+	}, nil
+}
+
+func (s *Server) GetPreferences(ctx context.Context, req *accountv1.GetPreferencesRequest) (*accountv1.AccountPreferences, error) {
+	if err := s.authorize(ctx); err != nil {
+		return nil, err
+	}
+	if req.GetAccountId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "account_id is required")
+	}
+	p, err := s.identity.GetPreferences(ctx, req.GetAccountId())
+	if err != nil {
+		if errors.Is(err, identity.ErrNotFound) {
+			return nil, status.Error(codes.NotFound, "account not found")
+		}
+		return nil, status.Error(codes.Internal, "internal error")
+	}
+	return &accountv1.AccountPreferences{
+		AccountId:                 p.AccountID,
+		MuteOfficialNotifications: p.MuteOfficialNotifications,
+		OptOutOfficialGifts:       p.OptOutOfficialGifts,
+	}, nil
+}
+
+func (s *Server) UpdatePreferences(ctx context.Context, req *accountv1.UpdatePreferencesRequest) (*accountv1.AccountPreferences, error) {
+	if err := s.authorize(ctx); err != nil {
+		return nil, err
+	}
+	if req.GetAccountId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "account_id is required")
+	}
+	p, err := s.identity.UpdatePreferences(ctx, req.GetAccountId(), req.MuteOfficialNotifications, req.OptOutOfficialGifts)
+	if err != nil {
+		if errors.Is(err, identity.ErrNotFound) {
+			return nil, status.Error(codes.NotFound, "account not found")
+		}
+		return nil, status.Error(codes.Internal, "internal error")
+	}
+	return &accountv1.AccountPreferences{
+		AccountId:                 p.AccountID,
+		MuteOfficialNotifications: p.MuteOfficialNotifications,
+		OptOutOfficialGifts:       p.OptOutOfficialGifts,
 	}, nil
 }
 

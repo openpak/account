@@ -33,6 +33,7 @@ var KnownTypes = map[string]bool{
 	"friend_requested":       true,
 	"friend_accepted":        true,
 	"friend_removed":         true,
+	"friend_changed":         true,
 	"invitation_sent":        true,
 	"message":                true,
 	"email_changed":          true,
@@ -215,7 +216,16 @@ func (h *hub) wait() <-chan struct{} {
 // PresenceChanged tells the friends of accountID who are online somewhere that its presence moved:
 // one presence_changed per (friend, network the friend has a live session on), subject the account.
 // A friend offline everywhere gets nothing and reads presence when it next signs in.
+// Canonical official accounts (e.g. PakkaOfficial) skip global fan-out so signing
+// them in for hosted events never storms invalidation_event_counter.
 func (s *Service) PresenceChanged(ctx context.Context, accountID string) error {
+	var official bool
+	if err := s.pool.QueryRow(ctx, `SELECT COALESCE((SELECT is_official FROM accounts WHERE id = $1), false)`, accountID).Scan(&official); err != nil {
+		return fmt.Errorf("events: presence official check: %w", err)
+	}
+	if official {
+		return nil
+	}
 	rows, err := s.pool.Query(ctx, `SELECT DISTINCT s.account_id, s.namespace
 		FROM friendships f
 		JOIN adapter_sessions s

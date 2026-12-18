@@ -59,3 +59,13 @@ revision). The 60 second cache time-out stays as the repair if an event is misse
 emits the durable invalidation event `profile_updated` (`account_id` set, no namespace, no subject) in the same transaction. Adapters
 that cache profile data subscribe to events and, on `profile_updated`, call `GetAccount` for that account (`profile_version` tells whether
 the cache is stale). Both fields live on the `accounts` row and go with account erasure.
+
+## Official accounts, preferences, and `friend_changed` (migration 0034)
+
+Canonical OpenPak official accounts (such as `PakkaOfficial`, marked by `accounts.is_official = true` or `ACCOUNT_OFFICIAL_ACCOUNT_ID`) are automatically added as accepted friends during `RegisterWithProfile` and backfilled idempotently at startup (`BackfillOfficialFriends`) using silent `friend_changed` events (no push or console request/accept toast).
+
+- `GetAccountResponse.is_official` and `Friend.is_official` identify official accounts to downstream surfaces (ordered first in `ListFriends`).
+- `Social.RemoveFriend`, `Social.Block`, `Moderation.SetAccountBanned` (ban), `Identity.RequestAccountDeletion`, and `Identity.FinalizeAccountDeletion` fail with `PermissionDenied` for official accounts.
+- `Social.CheckInteraction` rejects `INTERACTION_KIND_MESSAGE` involving an official account with `DENIAL_REASON_OFFICIAL_ACCOUNT` (keeping 1:1 DMs disabled in favor of Ask Pakka), while allowing `DISCOVER` and `INVITE`.
+- `Events.PresenceChanged` skips global fan-out when the moving account is official.
+- `Identity.GetPreferences` and `Identity.UpdatePreferences` manage per-account `mute_official_notifications` and `opt_out_official_gifts` flags stored in `account_preferences` (erased on `FinalizeDeletion`).

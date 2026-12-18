@@ -54,7 +54,7 @@ func (s *Server) ListFriends(ctx context.Context, req *accountv1.ListFriendsRequ
 	}
 	resp := &accountv1.ListFriendsResponse{}
 	for _, f := range friends {
-		resp.Friends = append(resp.Friends, &accountv1.Friend{AccountId: f.AccountID, DisplayName: f.DisplayName, LastSeenUnix: f.LastSeenUnix, FriendsSinceUnix: f.FriendsSinceUnix})
+		resp.Friends = append(resp.Friends, &accountv1.Friend{AccountId: f.AccountID, DisplayName: f.DisplayName, LastSeenUnix: f.LastSeenUnix, FriendsSinceUnix: f.FriendsSinceUnix, IsOfficial: f.IsOfficial})
 	}
 	return resp, nil
 }
@@ -69,7 +69,7 @@ func (s *Server) ListIncomingRequests(ctx context.Context, req *accountv1.ListIn
 	}
 	resp := &accountv1.ListIncomingRequestsResponse{}
 	for _, f := range reqs {
-		resp.Requesters = append(resp.Requesters, &accountv1.Friend{AccountId: f.AccountID, DisplayName: f.DisplayName})
+		resp.Requesters = append(resp.Requesters, &accountv1.Friend{AccountId: f.AccountID, DisplayName: f.DisplayName, IsOfficial: f.IsOfficial})
 	}
 	return resp, nil
 }
@@ -92,7 +92,11 @@ func (s *Server) CheckInteraction(ctx context.Context, req *accountv1.CheckInter
 	if req.GetKind() == accountv1.InteractionKind_INTERACTION_KIND_UNSPECIFIED {
 		return nil, status.Error(codes.InvalidArgument, "kind is required")
 	}
-	allowed, reason, err := s.social.CheckInteraction(ctx, req.GetActorId(), req.GetTargetId())
+	kind := ""
+	if req.GetKind() == accountv1.InteractionKind_INTERACTION_KIND_MESSAGE {
+		kind = "message"
+	}
+	allowed, reason, err := s.social.CheckInteractionKind(ctx, req.GetActorId(), req.GetTargetId(), kind)
 	if err != nil {
 		return nil, mapSocialErr(err)
 	}
@@ -108,6 +112,8 @@ func (s *Server) CheckInteraction(ctx context.Context, req *accountv1.CheckInter
 		resp.Reason = accountv1.DenialReason_DENIAL_REASON_ACCOUNT_INACTIVE
 	case "self":
 		resp.Reason = accountv1.DenialReason_DENIAL_REASON_SELF
+	case "official_account":
+		resp.Reason = accountv1.DenialReason_DENIAL_REASON_OFFICIAL_ACCOUNT
 	default:
 		resp.Reason = accountv1.DenialReason_DENIAL_REASON_UNSPECIFIED
 	}
@@ -150,6 +156,8 @@ func mapSocialErr(err error) error {
 		return status.Error(codes.FailedPrecondition, err.Error())
 	case errors.Is(err, social.ErrReversePending):
 		return status.Error(codes.FailedPrecondition, err.Error())
+	case errors.Is(err, social.ErrOfficialProtected):
+		return status.Error(codes.PermissionDenied, err.Error())
 	}
 	return status.Error(codes.Internal, "internal error")
 }
@@ -188,7 +196,7 @@ func (s *Server) ListOutgoingRequests(ctx context.Context, req *accountv1.ListOu
 	}
 	resp := &accountv1.ListOutgoingRequestsResponse{}
 	for _, f := range reqs {
-		resp.Addressees = append(resp.Addressees, &accountv1.Friend{AccountId: f.AccountID, DisplayName: f.DisplayName})
+		resp.Addressees = append(resp.Addressees, &accountv1.Friend{AccountId: f.AccountID, DisplayName: f.DisplayName, IsOfficial: f.IsOfficial})
 	}
 	return resp, nil
 }

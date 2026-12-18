@@ -65,6 +65,9 @@ func (s *Server) SetAccountBanned(ctx context.Context, req *accountv1.SetAccount
 		if errors.Is(err, identity.ErrNotFound) {
 			return nil, status.Error(codes.NotFound, "account not found")
 		}
+		if errors.Is(err, identity.ErrOfficialProtected) {
+			return nil, status.Error(codes.PermissionDenied, err.Error())
+		}
 		return nil, status.Error(codes.Internal, "internal error")
 	}
 	st := accountv1.AccountStatus_ACCOUNT_STATUS_ACTIVE

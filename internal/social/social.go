@@ -15,12 +15,13 @@ import (
 )
 
 var (
-	ErrInvalid        = errors.New("social: invalid request")
-	ErrAccountUnknown = errors.New("social: account unknown or inactive")
-	ErrSelfRequest    = errors.New("social: self-interaction not permitted")
-	ErrBlocked        = errors.New("social: blocked")
-	ErrNotPending     = errors.New("social: request not pending")
-	ErrReversePending = errors.New("social: addressee already requested")
+	ErrInvalid           = errors.New("social: invalid request")
+	ErrAccountUnknown    = errors.New("social: account unknown or inactive")
+	ErrSelfRequest       = errors.New("social: self-interaction not permitted")
+	ErrBlocked           = errors.New("social: blocked")
+	ErrNotPending        = errors.New("social: request not pending")
+	ErrReversePending    = errors.New("social: addressee already requested")
+	ErrOfficialProtected = errors.New("social: official account is protected")
 )
 
 type State string
@@ -45,6 +46,7 @@ type Friend struct {
 	// FriendsSinceUnix is when the friendship was accepted (the accepted row's updated_at: a
 	// request is created pending and only changes when it is answered).
 	FriendsSinceUnix int64
+	IsOfficial       bool
 }
 
 // Relationship is the viewpoint of account on other.
@@ -202,6 +204,11 @@ func (s *Service) RemoveFriend(ctx context.Context, accountID, otherID string) e
 		return err
 	}
 	defer tx.Rollback(ctx)
+	if official, err := anyOfficial(ctx, tx, accountID, otherID); err != nil {
+		return err
+	} else if official {
+		return ErrOfficialProtected
+	}
 	tag, err := tx.Exec(ctx, `UPDATE friendships SET state='removed', updated_at=now()
 		WHERE state IN ('pending','accepted')
 		AND ((requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1))`,
@@ -229,10 +236,10 @@ func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, 
 		 (SELECT max(created_at) FROM sessions WHERE account_id=fr.other),
 		 (SELECT max(updated_at) FROM adapter_sessions WHERE account_id=fr.other),
 		 (SELECT max(ended_at) FROM play_sessions WHERE account_id=fr.other)
-		))::bigint,0), extract(epoch FROM fr.since)::bigint FROM (
+		))::bigint,0), extract(epoch FROM fr.since)::bigint, acc.is_official FROM (
 		SELECT CASE WHEN requester_id=$1 THEN addressee_id ELSE requester_id END AS other, updated_at AS since
 		FROM friendships WHERE state='accepted' AND (requester_id=$1 OR addressee_id=$1)
-	) fr JOIN accounts acc ON acc.id = fr.other AND acc.status NOT IN ('deleted','deletion_pending') ORDER BY acc.display_name`, accountID)
+	) fr JOIN accounts acc ON acc.id = fr.other AND acc.status NOT IN ('deleted','deletion_pending') ORDER BY acc.is_official DESC, acc.display_name`, accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -240,7 +247,7 @@ func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, 
 	var out []Friend
 	for rows.Next() {
 		var f Friend
-		if err := rows.Scan(&f.AccountID, &f.DisplayName, &f.LastSeenUnix, &f.FriendsSinceUnix); err != nil {
+		if err := rows.Scan(&f.AccountID, &f.DisplayName, &f.LastSeenUnix, &f.FriendsSinceUnix, &f.IsOfficial); err != nil {
 			return nil, err
 		}
 		out = append(out, f)
@@ -250,7 +257,7 @@ func (s *Service) ListFriends(ctx context.Context, accountID string) ([]Friend, 
 
 // ListIncomingRequests returns accounts with a pending request to accountID.
 func (s *Service) ListIncomingRequests(ctx context.Context, accountID string) ([]Friend, error) {
-	rows, err := s.pool.Query(ctx, `SELECT f.requester_id, acc.display_name
+	rows, err := s.pool.Query(ctx, `SELECT f.requester_id, acc.display_name, acc.is_official
 		FROM friendships f JOIN accounts acc ON acc.id = f.requester_id AND acc.status NOT IN ('deleted','deletion_pending')
 		WHERE f.addressee_id=$1 AND f.state='pending' ORDER BY f.created_at`, accountID)
 	if err != nil {
@@ -260,7 +267,7 @@ func (s *Service) ListIncomingRequests(ctx context.Context, accountID string) ([
 	var out []Friend
 	for rows.Next() {
 		var f Friend
-		if err := rows.Scan(&f.AccountID, &f.DisplayName); err != nil {
+		if err := rows.Scan(&f.AccountID, &f.DisplayName, &f.IsOfficial); err != nil {
 			return nil, err
 		}
 		out = append(out, f)
@@ -334,17 +341,29 @@ type Querier interface {
 // and both accounts active (friends-only discovery and invitations match the
 // first-wave titles; privacy broadening is future work — SP-5).
 func (s *Service) CheckInteraction(ctx context.Context, actorID, targetID string) (bool, string, error) {
-	return CheckInteractionQ(ctx, s.pool, actorID, targetID)
+	return CheckInteractionKindQ(ctx, s.pool, actorID, targetID, "")
+}
+
+// CheckInteractionKind checks interaction permission taking kind into account.
+// Direct 1:1 messages ("message") to or from an official account are denied so
+// players use the dedicated Ask Pakka / updates surfaces instead.
+func (s *Service) CheckInteractionKind(ctx context.Context, actorID, targetID, kind string) (bool, string, error) {
+	return CheckInteractionKindQ(ctx, s.pool, actorID, targetID, kind)
 }
 
 // CheckInteractionTx implements invitations.Checker's transaction-aware form.
 func (s *Service) CheckInteractionTx(ctx context.Context, tx pgx.Tx, actorID, targetID string) (bool, string, error) {
-	return CheckInteractionQ(ctx, tx, actorID, targetID)
+	return CheckInteractionKindQ(ctx, tx, actorID, targetID, "")
 }
 
 // CheckInteractionQ is CheckInteraction against an explicit querier so it can
 // run inside a caller's transaction (pool-exhaustion safety in Poll).
 func CheckInteractionQ(ctx context.Context, q Querier, actorID, targetID string) (bool, string, error) {
+	return CheckInteractionKindQ(ctx, q, actorID, targetID, "")
+}
+
+// CheckInteractionKindQ is the kind-aware form of CheckInteractionQ.
+func CheckInteractionKindQ(ctx context.Context, q Querier, actorID, targetID, kind string) (bool, string, error) {
 	if actorID == "" || targetID == "" {
 		return false, "invalid", ErrInvalid
 	}
@@ -361,6 +380,15 @@ func CheckInteractionQ(ctx context.Context, q Querier, actorID, targetID string)
 	}
 	if !actorOK || !targetOK {
 		return false, "account_inactive", nil
+	}
+	if kind == "message" {
+		official, err := anyOfficial(ctx, q, actorID, targetID)
+		if err != nil {
+			return false, "", err
+		}
+		if official {
+			return false, "official_account", nil
+		}
 	}
 	var blocked bool
 	if err := q.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM account_blocks
@@ -384,13 +412,18 @@ func CheckInteractionQ(ctx context.Context, q Querier, actorID, targetID string)
 	return true, "", nil
 }
 
-// Block records a directional block. Idempotent.
+// Block records a directional block. Idempotent. Rejects blocking official accounts.
 func (s *Service) Block(ctx context.Context, blockerID, blockedID string) error {
 	if blockerID == "" || blockedID == "" {
 		return ErrInvalid
 	}
 	if blockerID == blockedID {
 		return ErrSelfRequest
+	}
+	if official, err := anyOfficial(ctx, s.pool, blockerID, blockedID); err != nil {
+		return err
+	} else if official {
+		return ErrOfficialProtected
 	}
 	if _, err := s.pool.Exec(ctx, `INSERT INTO account_blocks (blocker_id, blocked_id)
 		VALUES ($1,$2) ON CONFLICT DO NOTHING`, blockerID, blockedID); err != nil {
@@ -477,9 +510,108 @@ func accountActive(ctx context.Context, q interface {
 	return ok, err
 }
 
+func anyOfficial(ctx context.Context, q Querier, a, b string) (bool, error) {
+	if !uuidRe.MatchString(a) || !uuidRe.MatchString(b) {
+		return false, nil
+	}
+	var ok bool
+	err := q.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM accounts WHERE id IN ($1, $2) AND is_official = true)`, a, b).Scan(&ok)
+	return ok, err
+}
+
+// BackfillOfficialFriends idempotently ensures every active or deletion-pending
+// non-official account has an accepted friendship with every active official
+// account (e.g. PakkaOfficial), clears any stray blocks involving official
+// accounts, and emits silent friend_changed events for each newly linked pair.
+func (s *Service) BackfillOfficialFriends(ctx context.Context) (int, error) {
+	type pair struct{ userID, officialID string }
+	var changed []pair
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `DELETE FROM account_blocks b
+			USING accounts o
+			WHERE o.is_official = true AND o.status = 'active'
+			  AND (b.blocker_id = o.id OR b.blocked_id = o.id)`); err != nil {
+			return err
+		}
+		// Promote any existing pending request between an official account and a
+		// non-official account to accepted so we never collide on the unordered
+		// active-pair unique index.
+		pendingRows, err := tx.Query(ctx, `UPDATE friendships f
+			SET state = 'accepted', updated_at = now()
+			FROM accounts o, accounts u
+			WHERE f.state = 'pending'
+			  AND o.is_official = true AND o.status = 'active'
+			  AND u.is_official = false AND u.status IN ('active', 'deletion_pending')
+			  AND ((f.requester_id = o.id AND f.addressee_id = u.id)
+			    OR (f.requester_id = u.id AND f.addressee_id = o.id))
+			RETURNING u.id, o.id`)
+		if err != nil {
+			return err
+		}
+		for pendingRows.Next() {
+			var p pair
+			if err := pendingRows.Scan(&p.userID, &p.officialID); err != nil {
+				pendingRows.Close()
+				return err
+			}
+			changed = append(changed, p)
+		}
+		pendingRows.Close()
+		if err := pendingRows.Err(); err != nil {
+			return err
+		}
+
+		// Insert accepted friendships (or re-open removed rows) for every pair
+		// that does not already have an accepted friendship in either direction.
+		insRows, err := tx.Query(ctx, `INSERT INTO friendships (id, requester_id, addressee_id, state)
+			SELECT gen_random_uuid(), o.id, u.id, 'accepted'
+			FROM accounts o
+			JOIN accounts u ON u.id <> o.id
+			WHERE o.is_official = true AND o.status = 'active'
+			  AND u.is_official = false AND u.status IN ('active', 'deletion_pending')
+			  AND NOT EXISTS (
+				SELECT 1 FROM friendships f
+				WHERE f.state = 'accepted'
+				  AND ((f.requester_id = o.id AND f.addressee_id = u.id)
+				    OR (f.requester_id = u.id AND f.addressee_id = o.id))
+			  )
+			ON CONFLICT (requester_id, addressee_id) DO UPDATE
+			  SET state = 'accepted', updated_at = now()
+			RETURNING addressee_id, requester_id`)
+		if err != nil {
+			return err
+		}
+		for insRows.Next() {
+			var p pair
+			if err := insRows.Scan(&p.userID, &p.officialID); err != nil {
+				insRows.Close()
+				return err
+			}
+			changed = append(changed, p)
+		}
+		insRows.Close()
+		if err := insRows.Err(); err != nil {
+			return err
+		}
+
+		if s.emitter != nil {
+			for _, p := range changed {
+				if err := s.emitter.EmitTx(ctx, tx, "friend_changed", p.userID, "", p.officialID); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return 0, fmt.Errorf("social: backfill official friends: %w", err)
+	}
+	return len(changed), nil
+}
+
 // ListOutgoingRequests returns pending requests the account sent.
 func (s *Service) ListOutgoingRequests(ctx context.Context, accountID string) ([]Friend, error) {
-	rows, err := s.pool.Query(ctx, `SELECT f.addressee_id, acc.display_name
+	rows, err := s.pool.Query(ctx, `SELECT f.addressee_id, acc.display_name, acc.is_official
 		FROM friendships f JOIN accounts acc ON acc.id = f.addressee_id AND acc.status NOT IN ('deleted','deletion_pending')
 		WHERE f.requester_id=$1 AND f.state='pending' ORDER BY f.created_at`, accountID)
 	if err != nil {
@@ -489,7 +621,7 @@ func (s *Service) ListOutgoingRequests(ctx context.Context, accountID string) ([
 	var out []Friend
 	for rows.Next() {
 		var f Friend
-		if err := rows.Scan(&f.AccountID, &f.DisplayName); err != nil {
+		if err := rows.Scan(&f.AccountID, &f.DisplayName, &f.IsOfficial); err != nil {
 			return nil, err
 		}
 		out = append(out, f)

@@ -48,6 +48,26 @@ service Identity {
   // ResourceExhausted after 5 wrong codes in 15 minutes (shared with web
   // sign-in), FailedPrecondition when the account has no second factor.
   rpc VerifySecondFactor(VerifySecondFactorRequest) returns (VerifySecondFactorResponse);
+  // Read an account's official-account notification and event-gift preferences.
+  rpc GetPreferences(GetPreferencesRequest) returns (AccountPreferences);
+  // Update an account's official-account notification and event-gift preferences.
+  rpc UpdatePreferences(UpdatePreferencesRequest) returns (AccountPreferences);
+}
+
+message GetPreferencesRequest {
+  string account_id = 1;
+}
+
+message UpdatePreferencesRequest {
+  string account_id = 1;
+  optional bool mute_official_notifications = 2;
+  optional bool opt_out_official_gifts = 3;
+}
+
+message AccountPreferences {
+  string account_id = 1;
+  bool mute_official_notifications = 2;
+  bool opt_out_official_gifts = 3;
 }
 
 message VerifySecondFactorRequest {
@@ -126,6 +146,8 @@ message GetAccountResponse {
   // Owned by the core, one value for every network. Empty when never set.
   string language = 14; // BCP 47 style short tag, e.g. "en", "pt-BR"
   string timezone = 15; // IANA name, e.g. "Europe/Dublin"
+  // True for canonical OpenPak official accounts (e.g. PakkaOfficial).
+  bool is_official = 16;
 }
 
 message SetAdapterCredentialRequest {

@@ -131,6 +131,170 @@ func (LinkState) EnumDescriptor() ([]byte, []int) {
 	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{1}
 }
 
+type GetPreferencesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPreferencesRequest) Reset() {
+	*x = GetPreferencesRequest{}
+	mi := &file_openpak_account_v1_account_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPreferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPreferencesRequest) ProtoMessage() {}
+
+func (x *GetPreferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_openpak_account_v1_account_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPreferencesRequest.ProtoReflect.Descriptor instead.
+func (*GetPreferencesRequest) Descriptor() ([]byte, []int) {
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *GetPreferencesRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+type UpdatePreferencesRequest struct {
+	state                     protoimpl.MessageState `protogen:"open.v1"`
+	AccountId                 string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	MuteOfficialNotifications *bool                  `protobuf:"varint,2,opt,name=mute_official_notifications,json=muteOfficialNotifications,proto3,oneof" json:"mute_official_notifications,omitempty"`
+	OptOutOfficialGifts       *bool                  `protobuf:"varint,3,opt,name=opt_out_official_gifts,json=optOutOfficialGifts,proto3,oneof" json:"opt_out_official_gifts,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *UpdatePreferencesRequest) Reset() {
+	*x = UpdatePreferencesRequest{}
+	mi := &file_openpak_account_v1_account_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePreferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePreferencesRequest) ProtoMessage() {}
+
+func (x *UpdatePreferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_openpak_account_v1_account_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePreferencesRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePreferencesRequest) Descriptor() ([]byte, []int) {
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *UpdatePreferencesRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *UpdatePreferencesRequest) GetMuteOfficialNotifications() bool {
+	if x != nil && x.MuteOfficialNotifications != nil {
+		return *x.MuteOfficialNotifications
+	}
+	return false
+}
+
+func (x *UpdatePreferencesRequest) GetOptOutOfficialGifts() bool {
+	if x != nil && x.OptOutOfficialGifts != nil {
+		return *x.OptOutOfficialGifts
+	}
+	return false
+}
+
+type AccountPreferences struct {
+	state                     protoimpl.MessageState `protogen:"open.v1"`
+	AccountId                 string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	MuteOfficialNotifications bool                   `protobuf:"varint,2,opt,name=mute_official_notifications,json=muteOfficialNotifications,proto3" json:"mute_official_notifications,omitempty"`
+	OptOutOfficialGifts       bool                   `protobuf:"varint,3,opt,name=opt_out_official_gifts,json=optOutOfficialGifts,proto3" json:"opt_out_official_gifts,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *AccountPreferences) Reset() {
+	*x = AccountPreferences{}
+	mi := &file_openpak_account_v1_account_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountPreferences) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountPreferences) ProtoMessage() {}
+
+func (x *AccountPreferences) ProtoReflect() protoreflect.Message {
+	mi := &file_openpak_account_v1_account_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccountPreferences.ProtoReflect.Descriptor instead.
+func (*AccountPreferences) Descriptor() ([]byte, []int) {
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *AccountPreferences) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *AccountPreferences) GetMuteOfficialNotifications() bool {
+	if x != nil {
+		return x.MuteOfficialNotifications
+	}
+	return false
+}
+
+func (x *AccountPreferences) GetOptOutOfficialGifts() bool {
+	if x != nil {
+		return x.OptOutOfficialGifts
+	}
+	return false
+}
+
 type VerifySecondFactorRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
@@ -142,7 +306,7 @@ type VerifySecondFactorRequest struct {
 
 func (x *VerifySecondFactorRequest) Reset() {
 	*x = VerifySecondFactorRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[0]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -154,7 +318,7 @@ func (x *VerifySecondFactorRequest) String() string {
 func (*VerifySecondFactorRequest) ProtoMessage() {}
 
 func (x *VerifySecondFactorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[0]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -167,7 +331,7 @@ func (x *VerifySecondFactorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifySecondFactorRequest.ProtoReflect.Descriptor instead.
 func (*VerifySecondFactorRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{0}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *VerifySecondFactorRequest) GetAccountId() string {
@@ -201,7 +365,7 @@ type VerifySecondFactorResponse struct {
 
 func (x *VerifySecondFactorResponse) Reset() {
 	*x = VerifySecondFactorResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[1]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -213,7 +377,7 @@ func (x *VerifySecondFactorResponse) String() string {
 func (*VerifySecondFactorResponse) ProtoMessage() {}
 
 func (x *VerifySecondFactorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[1]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -226,7 +390,7 @@ func (x *VerifySecondFactorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifySecondFactorResponse.ProtoReflect.Descriptor instead.
 func (*VerifySecondFactorResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{1}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *VerifySecondFactorResponse) GetRecoveryCodeUsed() bool {
@@ -257,7 +421,7 @@ type VerifyPasswordByIDRequest struct {
 
 func (x *VerifyPasswordByIDRequest) Reset() {
 	*x = VerifyPasswordByIDRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[2]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -269,7 +433,7 @@ func (x *VerifyPasswordByIDRequest) String() string {
 func (*VerifyPasswordByIDRequest) ProtoMessage() {}
 
 func (x *VerifyPasswordByIDRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[2]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -282,7 +446,7 @@ func (x *VerifyPasswordByIDRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyPasswordByIDRequest.ProtoReflect.Descriptor instead.
 func (*VerifyPasswordByIDRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{2}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *VerifyPasswordByIDRequest) GetCallerNamespace() string {
@@ -346,7 +510,7 @@ type VerifyPasswordRequest struct {
 
 func (x *VerifyPasswordRequest) Reset() {
 	*x = VerifyPasswordRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[3]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -358,7 +522,7 @@ func (x *VerifyPasswordRequest) String() string {
 func (*VerifyPasswordRequest) ProtoMessage() {}
 
 func (x *VerifyPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[3]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -371,7 +535,7 @@ func (x *VerifyPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyPasswordRequest.ProtoReflect.Descriptor instead.
 func (*VerifyPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{3}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *VerifyPasswordRequest) GetCallerNamespace() string {
@@ -426,7 +590,7 @@ type VerifyPasswordResponse struct {
 
 func (x *VerifyPasswordResponse) Reset() {
 	*x = VerifyPasswordResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[4]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -438,7 +602,7 @@ func (x *VerifyPasswordResponse) String() string {
 func (*VerifyPasswordResponse) ProtoMessage() {}
 
 func (x *VerifyPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[4]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -451,7 +615,7 @@ func (x *VerifyPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyPasswordResponse.ProtoReflect.Descriptor instead.
 func (*VerifyPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{4}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *VerifyPasswordResponse) GetAccountId() string {
@@ -505,7 +669,7 @@ type GetAccountRequest struct {
 
 func (x *GetAccountRequest) Reset() {
 	*x = GetAccountRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[5]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -517,7 +681,7 @@ func (x *GetAccountRequest) String() string {
 func (*GetAccountRequest) ProtoMessage() {}
 
 func (x *GetAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[5]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -530,7 +694,7 @@ func (x *GetAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountRequest.ProtoReflect.Descriptor instead.
 func (*GetAccountRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{5}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetAccountRequest) GetAccountId() string {
@@ -560,15 +724,17 @@ type GetAccountResponse struct {
 	// unless restored.
 	EraseAfterUnix int64 `protobuf:"varint,13,opt,name=erase_after_unix,json=eraseAfterUnix,proto3" json:"erase_after_unix,omitempty"`
 	// Owned by the core, one value for every network. Empty when never set.
-	Language      string `protobuf:"bytes,14,opt,name=language,proto3" json:"language,omitempty"` // BCP 47 style short tag, e.g. "en", "pt-BR"
-	Timezone      string `protobuf:"bytes,15,opt,name=timezone,proto3" json:"timezone,omitempty"` // IANA name, e.g. "Europe/Dublin"
+	Language string `protobuf:"bytes,14,opt,name=language,proto3" json:"language,omitempty"` // BCP 47 style short tag, e.g. "en", "pt-BR"
+	Timezone string `protobuf:"bytes,15,opt,name=timezone,proto3" json:"timezone,omitempty"` // IANA name, e.g. "Europe/Dublin"
+	// True for canonical OpenPak official accounts (e.g. PakkaOfficial).
+	IsOfficial    bool `protobuf:"varint,16,opt,name=is_official,json=isOfficial,proto3" json:"is_official,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetAccountResponse) Reset() {
 	*x = GetAccountResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[6]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -580,7 +746,7 @@ func (x *GetAccountResponse) String() string {
 func (*GetAccountResponse) ProtoMessage() {}
 
 func (x *GetAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[6]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -593,7 +759,7 @@ func (x *GetAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountResponse.ProtoReflect.Descriptor instead.
 func (*GetAccountResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{6}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetAccountResponse) GetHandle() string {
@@ -701,6 +867,13 @@ func (x *GetAccountResponse) GetTimezone() string {
 	return ""
 }
 
+func (x *GetAccountResponse) GetIsOfficial() bool {
+	if x != nil {
+		return x.IsOfficial
+	}
+	return false
+}
+
 type SetAdapterCredentialRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	CallerNamespace string                 `protobuf:"bytes,1,opt,name=caller_namespace,json=callerNamespace,proto3" json:"caller_namespace,omitempty"`
@@ -713,7 +886,7 @@ type SetAdapterCredentialRequest struct {
 
 func (x *SetAdapterCredentialRequest) Reset() {
 	*x = SetAdapterCredentialRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[7]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -725,7 +898,7 @@ func (x *SetAdapterCredentialRequest) String() string {
 func (*SetAdapterCredentialRequest) ProtoMessage() {}
 
 func (x *SetAdapterCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[7]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -738,7 +911,7 @@ func (x *SetAdapterCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAdapterCredentialRequest.ProtoReflect.Descriptor instead.
 func (*SetAdapterCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{7}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SetAdapterCredentialRequest) GetCallerNamespace() string {
@@ -777,7 +950,7 @@ type SetAdapterCredentialResponse struct {
 
 func (x *SetAdapterCredentialResponse) Reset() {
 	*x = SetAdapterCredentialResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[8]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -789,7 +962,7 @@ func (x *SetAdapterCredentialResponse) String() string {
 func (*SetAdapterCredentialResponse) ProtoMessage() {}
 
 func (x *SetAdapterCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[8]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -802,7 +975,7 @@ func (x *SetAdapterCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAdapterCredentialResponse.ProtoReflect.Descriptor instead.
 func (*SetAdapterCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{8}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{11}
 }
 
 type RequestAccountDeletionRequest struct {
@@ -816,7 +989,7 @@ type RequestAccountDeletionRequest struct {
 
 func (x *RequestAccountDeletionRequest) Reset() {
 	*x = RequestAccountDeletionRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[9]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -828,7 +1001,7 @@ func (x *RequestAccountDeletionRequest) String() string {
 func (*RequestAccountDeletionRequest) ProtoMessage() {}
 
 func (x *RequestAccountDeletionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[9]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -841,7 +1014,7 @@ func (x *RequestAccountDeletionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestAccountDeletionRequest.ProtoReflect.Descriptor instead.
 func (*RequestAccountDeletionRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{9}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RequestAccountDeletionRequest) GetCallerNamespace() string {
@@ -873,7 +1046,7 @@ type RequestAccountDeletionResponse struct {
 
 func (x *RequestAccountDeletionResponse) Reset() {
 	*x = RequestAccountDeletionResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[10]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -885,7 +1058,7 @@ func (x *RequestAccountDeletionResponse) String() string {
 func (*RequestAccountDeletionResponse) ProtoMessage() {}
 
 func (x *RequestAccountDeletionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[10]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -898,7 +1071,7 @@ func (x *RequestAccountDeletionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestAccountDeletionResponse.ProtoReflect.Descriptor instead.
 func (*RequestAccountDeletionResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{10}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{13}
 }
 
 type ListDueAccountDeletionsRequest struct {
@@ -910,7 +1083,7 @@ type ListDueAccountDeletionsRequest struct {
 
 func (x *ListDueAccountDeletionsRequest) Reset() {
 	*x = ListDueAccountDeletionsRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[11]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -922,7 +1095,7 @@ func (x *ListDueAccountDeletionsRequest) String() string {
 func (*ListDueAccountDeletionsRequest) ProtoMessage() {}
 
 func (x *ListDueAccountDeletionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[11]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -935,7 +1108,7 @@ func (x *ListDueAccountDeletionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDueAccountDeletionsRequest.ProtoReflect.Descriptor instead.
 func (*ListDueAccountDeletionsRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{11}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListDueAccountDeletionsRequest) GetLimit() int32 {
@@ -954,7 +1127,7 @@ type ListDueAccountDeletionsResponse struct {
 
 func (x *ListDueAccountDeletionsResponse) Reset() {
 	*x = ListDueAccountDeletionsResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[12]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -966,7 +1139,7 @@ func (x *ListDueAccountDeletionsResponse) String() string {
 func (*ListDueAccountDeletionsResponse) ProtoMessage() {}
 
 func (x *ListDueAccountDeletionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[12]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -979,7 +1152,7 @@ func (x *ListDueAccountDeletionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDueAccountDeletionsResponse.ProtoReflect.Descriptor instead.
 func (*ListDueAccountDeletionsResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{12}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListDueAccountDeletionsResponse) GetAccountIds() []string {
@@ -1001,7 +1174,7 @@ type VerifyAdapterCredentialRequest struct {
 
 func (x *VerifyAdapterCredentialRequest) Reset() {
 	*x = VerifyAdapterCredentialRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[13]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1013,7 +1186,7 @@ func (x *VerifyAdapterCredentialRequest) String() string {
 func (*VerifyAdapterCredentialRequest) ProtoMessage() {}
 
 func (x *VerifyAdapterCredentialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[13]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1026,7 +1199,7 @@ func (x *VerifyAdapterCredentialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyAdapterCredentialRequest.ProtoReflect.Descriptor instead.
 func (*VerifyAdapterCredentialRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{13}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *VerifyAdapterCredentialRequest) GetCallerNamespace() string {
@@ -1067,7 +1240,7 @@ type VerifyAdapterCredentialResponse struct {
 
 func (x *VerifyAdapterCredentialResponse) Reset() {
 	*x = VerifyAdapterCredentialResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[14]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1079,7 +1252,7 @@ func (x *VerifyAdapterCredentialResponse) String() string {
 func (*VerifyAdapterCredentialResponse) ProtoMessage() {}
 
 func (x *VerifyAdapterCredentialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[14]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1092,7 +1265,7 @@ func (x *VerifyAdapterCredentialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyAdapterCredentialResponse.ProtoReflect.Descriptor instead.
 func (*VerifyAdapterCredentialResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{14}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *VerifyAdapterCredentialResponse) GetValid() bool {
@@ -1122,7 +1295,7 @@ type SetLinkPublicCodeRequest struct {
 
 func (x *SetLinkPublicCodeRequest) Reset() {
 	*x = SetLinkPublicCodeRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[15]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1134,7 +1307,7 @@ func (x *SetLinkPublicCodeRequest) String() string {
 func (*SetLinkPublicCodeRequest) ProtoMessage() {}
 
 func (x *SetLinkPublicCodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[15]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1147,7 +1320,7 @@ func (x *SetLinkPublicCodeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetLinkPublicCodeRequest.ProtoReflect.Descriptor instead.
 func (*SetLinkPublicCodeRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{15}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SetLinkPublicCodeRequest) GetLinkId() string {
@@ -1179,7 +1352,7 @@ type SetLinkPublicCodeResponse struct {
 
 func (x *SetLinkPublicCodeResponse) Reset() {
 	*x = SetLinkPublicCodeResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[16]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1191,7 +1364,7 @@ func (x *SetLinkPublicCodeResponse) String() string {
 func (*SetLinkPublicCodeResponse) ProtoMessage() {}
 
 func (x *SetLinkPublicCodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[16]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1204,7 +1377,7 @@ func (x *SetLinkPublicCodeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetLinkPublicCodeResponse.ProtoReflect.Descriptor instead.
 func (*SetLinkPublicCodeResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{16}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{19}
 }
 
 type ListAccountLinksRequest struct {
@@ -1217,7 +1390,7 @@ type ListAccountLinksRequest struct {
 
 func (x *ListAccountLinksRequest) Reset() {
 	*x = ListAccountLinksRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[17]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1229,7 +1402,7 @@ func (x *ListAccountLinksRequest) String() string {
 func (*ListAccountLinksRequest) ProtoMessage() {}
 
 func (x *ListAccountLinksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[17]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1242,7 +1415,7 @@ func (x *ListAccountLinksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountLinksRequest.ProtoReflect.Descriptor instead.
 func (*ListAccountLinksRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{17}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListAccountLinksRequest) GetAccountId() string {
@@ -1271,7 +1444,7 @@ type AccountLink struct {
 
 func (x *AccountLink) Reset() {
 	*x = AccountLink{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[18]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1283,7 +1456,7 @@ func (x *AccountLink) String() string {
 func (*AccountLink) ProtoMessage() {}
 
 func (x *AccountLink) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[18]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1296,7 +1469,7 @@ func (x *AccountLink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountLink.ProtoReflect.Descriptor instead.
 func (*AccountLink) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{18}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AccountLink) GetLinkId() string {
@@ -1336,7 +1509,7 @@ type ListAccountLinksResponse struct {
 
 func (x *ListAccountLinksResponse) Reset() {
 	*x = ListAccountLinksResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[19]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1348,7 +1521,7 @@ func (x *ListAccountLinksResponse) String() string {
 func (*ListAccountLinksResponse) ProtoMessage() {}
 
 func (x *ListAccountLinksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[19]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1361,7 +1534,7 @@ func (x *ListAccountLinksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountLinksResponse.ProtoReflect.Descriptor instead.
 func (*ListAccountLinksResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{19}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListAccountLinksResponse) GetLinks() []*AccountLink {
@@ -1381,7 +1554,7 @@ type GetLinkByPublicCodeRequest struct {
 
 func (x *GetLinkByPublicCodeRequest) Reset() {
 	*x = GetLinkByPublicCodeRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[20]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1393,7 +1566,7 @@ func (x *GetLinkByPublicCodeRequest) String() string {
 func (*GetLinkByPublicCodeRequest) ProtoMessage() {}
 
 func (x *GetLinkByPublicCodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[20]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1406,7 +1579,7 @@ func (x *GetLinkByPublicCodeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLinkByPublicCodeRequest.ProtoReflect.Descriptor instead.
 func (*GetLinkByPublicCodeRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{20}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetLinkByPublicCodeRequest) GetNamespace() string {
@@ -1435,7 +1608,7 @@ type ReserveLinkRequest struct {
 
 func (x *ReserveLinkRequest) Reset() {
 	*x = ReserveLinkRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[21]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1447,7 +1620,7 @@ func (x *ReserveLinkRequest) String() string {
 func (*ReserveLinkRequest) ProtoMessage() {}
 
 func (x *ReserveLinkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[21]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1460,7 +1633,7 @@ func (x *ReserveLinkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReserveLinkRequest.ProtoReflect.Descriptor instead.
 func (*ReserveLinkRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{21}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ReserveLinkRequest) GetAccountId() string {
@@ -1501,7 +1674,7 @@ type ReserveLinkResponse struct {
 
 func (x *ReserveLinkResponse) Reset() {
 	*x = ReserveLinkResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[22]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1513,7 +1686,7 @@ func (x *ReserveLinkResponse) String() string {
 func (*ReserveLinkResponse) ProtoMessage() {}
 
 func (x *ReserveLinkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[22]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1526,7 +1699,7 @@ func (x *ReserveLinkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReserveLinkResponse.ProtoReflect.Descriptor instead.
 func (*ReserveLinkResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{22}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ReserveLinkResponse) GetLinkId() string {
@@ -1553,7 +1726,7 @@ type ActivateLinkRequest struct {
 
 func (x *ActivateLinkRequest) Reset() {
 	*x = ActivateLinkRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[23]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1565,7 +1738,7 @@ func (x *ActivateLinkRequest) String() string {
 func (*ActivateLinkRequest) ProtoMessage() {}
 
 func (x *ActivateLinkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[23]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1578,7 +1751,7 @@ func (x *ActivateLinkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActivateLinkRequest.ProtoReflect.Descriptor instead.
 func (*ActivateLinkRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{23}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ActivateLinkRequest) GetLinkId() string {
@@ -1604,7 +1777,7 @@ type ActivateLinkResponse struct {
 
 func (x *ActivateLinkResponse) Reset() {
 	*x = ActivateLinkResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[24]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1616,7 +1789,7 @@ func (x *ActivateLinkResponse) String() string {
 func (*ActivateLinkResponse) ProtoMessage() {}
 
 func (x *ActivateLinkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[24]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1629,7 +1802,7 @@ func (x *ActivateLinkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActivateLinkResponse.ProtoReflect.Descriptor instead.
 func (*ActivateLinkResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{24}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ActivateLinkResponse) GetState() LinkState {
@@ -1649,7 +1822,7 @@ type UnlinkLinkRequest struct {
 
 func (x *UnlinkLinkRequest) Reset() {
 	*x = UnlinkLinkRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[25]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1661,7 +1834,7 @@ func (x *UnlinkLinkRequest) String() string {
 func (*UnlinkLinkRequest) ProtoMessage() {}
 
 func (x *UnlinkLinkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[25]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1674,7 +1847,7 @@ func (x *UnlinkLinkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlinkLinkRequest.ProtoReflect.Descriptor instead.
 func (*UnlinkLinkRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{25}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *UnlinkLinkRequest) GetLinkId() string {
@@ -1700,7 +1873,7 @@ type UnlinkLinkResponse struct {
 
 func (x *UnlinkLinkResponse) Reset() {
 	*x = UnlinkLinkResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[26]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1712,7 +1885,7 @@ func (x *UnlinkLinkResponse) String() string {
 func (*UnlinkLinkResponse) ProtoMessage() {}
 
 func (x *UnlinkLinkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[26]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1725,7 +1898,7 @@ func (x *UnlinkLinkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlinkLinkResponse.ProtoReflect.Descriptor instead.
 func (*UnlinkLinkResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{26}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *UnlinkLinkResponse) GetState() LinkState {
@@ -1745,7 +1918,7 @@ type GetLinkBySubjectRequest struct {
 
 func (x *GetLinkBySubjectRequest) Reset() {
 	*x = GetLinkBySubjectRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[27]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1757,7 +1930,7 @@ func (x *GetLinkBySubjectRequest) String() string {
 func (*GetLinkBySubjectRequest) ProtoMessage() {}
 
 func (x *GetLinkBySubjectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[27]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1770,7 +1943,7 @@ func (x *GetLinkBySubjectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLinkBySubjectRequest.ProtoReflect.Descriptor instead.
 func (*GetLinkBySubjectRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{27}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetLinkBySubjectRequest) GetNamespace() string {
@@ -1797,7 +1970,7 @@ type GetActiveLinkByAccountRequest struct {
 
 func (x *GetActiveLinkByAccountRequest) Reset() {
 	*x = GetActiveLinkByAccountRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[28]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1809,7 +1982,7 @@ func (x *GetActiveLinkByAccountRequest) String() string {
 func (*GetActiveLinkByAccountRequest) ProtoMessage() {}
 
 func (x *GetActiveLinkByAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[28]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1822,7 +1995,7 @@ func (x *GetActiveLinkByAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetActiveLinkByAccountRequest.ProtoReflect.Descriptor instead.
 func (*GetActiveLinkByAccountRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{28}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetActiveLinkByAccountRequest) GetNamespace() string {
@@ -1855,7 +2028,7 @@ type GetLinkBySubjectResponse struct {
 
 func (x *GetLinkBySubjectResponse) Reset() {
 	*x = GetLinkBySubjectResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[29]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1867,7 +2040,7 @@ func (x *GetLinkBySubjectResponse) String() string {
 func (*GetLinkBySubjectResponse) ProtoMessage() {}
 
 func (x *GetLinkBySubjectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[29]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1880,7 +2053,7 @@ func (x *GetLinkBySubjectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLinkBySubjectResponse.ProtoReflect.Descriptor instead.
 func (*GetLinkBySubjectResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{29}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetLinkBySubjectResponse) GetLinkId() string {
@@ -1928,7 +2101,7 @@ type ListAccountsRequest struct {
 
 func (x *ListAccountsRequest) Reset() {
 	*x = ListAccountsRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[30]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1940,7 +2113,7 @@ func (x *ListAccountsRequest) String() string {
 func (*ListAccountsRequest) ProtoMessage() {}
 
 func (x *ListAccountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[30]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1953,7 +2126,7 @@ func (x *ListAccountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountsRequest.ProtoReflect.Descriptor instead.
 func (*ListAccountsRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{30}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListAccountsRequest) GetAfterAccountId() string {
@@ -1984,7 +2157,7 @@ type AccountProjection struct {
 
 func (x *AccountProjection) Reset() {
 	*x = AccountProjection{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[31]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1996,7 +2169,7 @@ func (x *AccountProjection) String() string {
 func (*AccountProjection) ProtoMessage() {}
 
 func (x *AccountProjection) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[31]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2009,7 +2182,7 @@ func (x *AccountProjection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountProjection.ProtoReflect.Descriptor instead.
 func (*AccountProjection) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{31}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *AccountProjection) GetHandle() string {
@@ -2064,7 +2237,7 @@ type ListAccountsResponse struct {
 
 func (x *ListAccountsResponse) Reset() {
 	*x = ListAccountsResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[32]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2076,7 +2249,7 @@ func (x *ListAccountsResponse) String() string {
 func (*ListAccountsResponse) ProtoMessage() {}
 
 func (x *ListAccountsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[32]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2089,7 +2262,7 @@ func (x *ListAccountsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountsResponse.ProtoReflect.Descriptor instead.
 func (*ListAccountsResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{32}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListAccountsResponse) GetAccounts() []*AccountProjection {
@@ -2115,7 +2288,7 @@ type CheckHandleRequest struct {
 
 func (x *CheckHandleRequest) Reset() {
 	*x = CheckHandleRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[33]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2127,7 +2300,7 @@ func (x *CheckHandleRequest) String() string {
 func (*CheckHandleRequest) ProtoMessage() {}
 
 func (x *CheckHandleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[33]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2140,7 +2313,7 @@ func (x *CheckHandleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckHandleRequest.ProtoReflect.Descriptor instead.
 func (*CheckHandleRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{33}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *CheckHandleRequest) GetHandle() string {
@@ -2161,7 +2334,7 @@ type CheckHandleResponse struct {
 
 func (x *CheckHandleResponse) Reset() {
 	*x = CheckHandleResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[34]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2173,7 +2346,7 @@ func (x *CheckHandleResponse) String() string {
 func (*CheckHandleResponse) ProtoMessage() {}
 
 func (x *CheckHandleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[34]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2186,7 +2359,7 @@ func (x *CheckHandleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckHandleResponse.ProtoReflect.Descriptor instead.
 func (*CheckHandleResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{34}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *CheckHandleResponse) GetValid() bool {
@@ -2219,7 +2392,7 @@ type ResolveHandleRequest struct {
 
 func (x *ResolveHandleRequest) Reset() {
 	*x = ResolveHandleRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[35]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2231,7 +2404,7 @@ func (x *ResolveHandleRequest) String() string {
 func (*ResolveHandleRequest) ProtoMessage() {}
 
 func (x *ResolveHandleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[35]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2244,7 +2417,7 @@ func (x *ResolveHandleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveHandleRequest.ProtoReflect.Descriptor instead.
 func (*ResolveHandleRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{35}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ResolveHandleRequest) GetHandle() string {
@@ -2263,7 +2436,7 @@ type ResolveHandleResponse struct {
 
 func (x *ResolveHandleResponse) Reset() {
 	*x = ResolveHandleResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[36]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2275,7 +2448,7 @@ func (x *ResolveHandleResponse) String() string {
 func (*ResolveHandleResponse) ProtoMessage() {}
 
 func (x *ResolveHandleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[36]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2288,7 +2461,7 @@ func (x *ResolveHandleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveHandleResponse.ProtoReflect.Descriptor instead.
 func (*ResolveHandleResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{36}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ResolveHandleResponse) GetAccountId() string {
@@ -2308,7 +2481,7 @@ type ClaimHandleRequest struct {
 
 func (x *ClaimHandleRequest) Reset() {
 	*x = ClaimHandleRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[37]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2320,7 +2493,7 @@ func (x *ClaimHandleRequest) String() string {
 func (*ClaimHandleRequest) ProtoMessage() {}
 
 func (x *ClaimHandleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[37]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2333,7 +2506,7 @@ func (x *ClaimHandleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimHandleRequest.ProtoReflect.Descriptor instead.
 func (*ClaimHandleRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{37}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ClaimHandleRequest) GetAccountId() string {
@@ -2358,7 +2531,7 @@ type ClaimHandleResponse struct {
 
 func (x *ClaimHandleResponse) Reset() {
 	*x = ClaimHandleResponse{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[38]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2370,7 +2543,7 @@ func (x *ClaimHandleResponse) String() string {
 func (*ClaimHandleResponse) ProtoMessage() {}
 
 func (x *ClaimHandleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[38]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2383,7 +2556,7 @@ func (x *ClaimHandleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimHandleResponse.ProtoReflect.Descriptor instead.
 func (*ClaimHandleResponse) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{38}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{41}
 }
 
 type UpdatePublicProfileRequest struct {
@@ -2401,7 +2574,7 @@ type UpdatePublicProfileRequest struct {
 
 func (x *UpdatePublicProfileRequest) Reset() {
 	*x = UpdatePublicProfileRequest{}
-	mi := &file_openpak_account_v1_account_proto_msgTypes[39]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2413,7 +2586,7 @@ func (x *UpdatePublicProfileRequest) String() string {
 func (*UpdatePublicProfileRequest) ProtoMessage() {}
 
 func (x *UpdatePublicProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_openpak_account_v1_account_proto_msgTypes[39]
+	mi := &file_openpak_account_v1_account_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2426,7 +2599,7 @@ func (x *UpdatePublicProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePublicProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePublicProfileRequest) Descriptor() ([]byte, []int) {
-	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{39}
+	return file_openpak_account_v1_account_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *UpdatePublicProfileRequest) GetAccountId() string {
@@ -2482,7 +2655,22 @@ var File_openpak_account_v1_account_proto protoreflect.FileDescriptor
 
 const file_openpak_account_v1_account_proto_rawDesc = "" +
 	"\n" +
-	" openpak/account/v1/account.proto\x12\x12openpak.account.v1\"s\n" +
+	" openpak/account/v1/account.proto\x12\x12openpak.account.v1\"6\n" +
+	"\x15GetPreferencesRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\"\xf3\x01\n" +
+	"\x18UpdatePreferencesRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12C\n" +
+	"\x1bmute_official_notifications\x18\x02 \x01(\bH\x00R\x19muteOfficialNotifications\x88\x01\x01\x128\n" +
+	"\x16opt_out_official_gifts\x18\x03 \x01(\bH\x01R\x13optOutOfficialGifts\x88\x01\x01B\x1e\n" +
+	"\x1c_mute_official_notificationsB\x19\n" +
+	"\x17_opt_out_official_gifts\"\xa8\x01\n" +
+	"\x12AccountPreferences\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12>\n" +
+	"\x1bmute_official_notifications\x18\x02 \x01(\bR\x19muteOfficialNotifications\x123\n" +
+	"\x16opt_out_official_gifts\x18\x03 \x01(\bR\x13optOutOfficialGifts\"s\n" +
 	"\x19VerifySecondFactorRequest\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12\x12\n" +
@@ -2514,7 +2702,7 @@ const file_openpak_account_v1_account_proto_rawDesc = "" +
 	"\x13two_factor_required\x18\x06 \x01(\bR\x11twoFactorRequired\"2\n" +
 	"\x11GetAccountRequest\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x01 \x01(\tR\taccountId\"\xfd\x03\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\"\x9e\x04\n" +
 	"\x12GetAccountResponse\x12\x16\n" +
 	"\x06handle\x18\t \x01(\tR\x06handle\x12\x10\n" +
 	"\x03bio\x18\n" +
@@ -2532,7 +2720,9 @@ const file_openpak_account_v1_account_proto_rawDesc = "" +
 	"\x05email\x18\b \x01(\tR\x05email\x12(\n" +
 	"\x10erase_after_unix\x18\r \x01(\x03R\x0eeraseAfterUnix\x12\x1a\n" +
 	"\blanguage\x18\x0e \x01(\tR\blanguage\x12\x1a\n" +
-	"\btimezone\x18\x0f \x01(\tR\btimezone\"\x99\x01\n" +
+	"\btimezone\x18\x0f \x01(\tR\btimezone\x12\x1f\n" +
+	"\vis_official\x18\x10 \x01(\bR\n" +
+	"isOfficial\"\x99\x01\n" +
 	"\x1bSetAdapterCredentialRequest\x12)\n" +
 	"\x10caller_namespace\x18\x01 \x01(\tR\x0fcallerNamespace\x12\x18\n" +
 	"\apurpose\x18\x02 \x01(\tR\apurpose\x12\x1d\n" +
@@ -2678,7 +2868,7 @@ const file_openpak_account_v1_account_proto_rawDesc = "" +
 	"\x12LINK_STATE_PENDING\x10\x01\x12\x15\n" +
 	"\x11LINK_STATE_ACTIVE\x10\x02\x12\x17\n" +
 	"\x13LINK_STATE_REVOKING\x10\x03\x12\x16\n" +
-	"\x12LINK_STATE_REVOKED\x10\x042\xb8\r\n" +
+	"\x12LINK_STATE_REVOKED\x10\x042\x88\x0f\n" +
 	"\bIdentity\x12m\n" +
 	"\x13UpdatePublicProfile\x12..openpak.account.v1.UpdatePublicProfileRequest\x1a&.openpak.account.v1.GetAccountResponse\x12\x80\x01\n" +
 	"\x17FinalizeAccountDeletion\x121.openpak.account.v1.RequestAccountDeletionRequest\x1a2.openpak.account.v1.RequestAccountDeletionResponse\x12\x82\x01\n" +
@@ -2695,7 +2885,9 @@ const file_openpak_account_v1_account_proto_rawDesc = "" +
 	"\x17VerifyAdapterCredential\x122.openpak.account.v1.VerifyAdapterCredentialRequest\x1a3.openpak.account.v1.VerifyAdapterCredentialResponse\x12[\n" +
 	"\n" +
 	"GetAccount\x12%.openpak.account.v1.GetAccountRequest\x1a&.openpak.account.v1.GetAccountResponse\x12s\n" +
-	"\x12VerifySecondFactor\x12-.openpak.account.v1.VerifySecondFactorRequest\x1a..openpak.account.v1.VerifySecondFactorResponse2\xe7\x06\n" +
+	"\x12VerifySecondFactor\x12-.openpak.account.v1.VerifySecondFactorRequest\x1a..openpak.account.v1.VerifySecondFactorResponse\x12c\n" +
+	"\x0eGetPreferences\x12).openpak.account.v1.GetPreferencesRequest\x1a&.openpak.account.v1.AccountPreferences\x12i\n" +
+	"\x11UpdatePreferences\x12,.openpak.account.v1.UpdatePreferencesRequest\x1a&.openpak.account.v1.AccountPreferences2\xe7\x06\n" +
 	"\x05Links\x12^\n" +
 	"\vReserveLink\x12&.openpak.account.v1.ReserveLinkRequest\x1a'.openpak.account.v1.ReserveLinkResponse\x12a\n" +
 	"\fActivateLink\x12'.openpak.account.v1.ActivateLinkRequest\x1a(.openpak.account.v1.ActivateLinkResponse\x12[\n" +
@@ -2720,109 +2912,116 @@ func file_openpak_account_v1_account_proto_rawDescGZIP() []byte {
 }
 
 var file_openpak_account_v1_account_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_openpak_account_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
+var file_openpak_account_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
 var file_openpak_account_v1_account_proto_goTypes = []any{
 	(AccountStatus)(0),                      // 0: openpak.account.v1.AccountStatus
 	(LinkState)(0),                          // 1: openpak.account.v1.LinkState
-	(*VerifySecondFactorRequest)(nil),       // 2: openpak.account.v1.VerifySecondFactorRequest
-	(*VerifySecondFactorResponse)(nil),      // 3: openpak.account.v1.VerifySecondFactorResponse
-	(*VerifyPasswordByIDRequest)(nil),       // 4: openpak.account.v1.VerifyPasswordByIDRequest
-	(*VerifyPasswordRequest)(nil),           // 5: openpak.account.v1.VerifyPasswordRequest
-	(*VerifyPasswordResponse)(nil),          // 6: openpak.account.v1.VerifyPasswordResponse
-	(*GetAccountRequest)(nil),               // 7: openpak.account.v1.GetAccountRequest
-	(*GetAccountResponse)(nil),              // 8: openpak.account.v1.GetAccountResponse
-	(*SetAdapterCredentialRequest)(nil),     // 9: openpak.account.v1.SetAdapterCredentialRequest
-	(*SetAdapterCredentialResponse)(nil),    // 10: openpak.account.v1.SetAdapterCredentialResponse
-	(*RequestAccountDeletionRequest)(nil),   // 11: openpak.account.v1.RequestAccountDeletionRequest
-	(*RequestAccountDeletionResponse)(nil),  // 12: openpak.account.v1.RequestAccountDeletionResponse
-	(*ListDueAccountDeletionsRequest)(nil),  // 13: openpak.account.v1.ListDueAccountDeletionsRequest
-	(*ListDueAccountDeletionsResponse)(nil), // 14: openpak.account.v1.ListDueAccountDeletionsResponse
-	(*VerifyAdapterCredentialRequest)(nil),  // 15: openpak.account.v1.VerifyAdapterCredentialRequest
-	(*VerifyAdapterCredentialResponse)(nil), // 16: openpak.account.v1.VerifyAdapterCredentialResponse
-	(*SetLinkPublicCodeRequest)(nil),        // 17: openpak.account.v1.SetLinkPublicCodeRequest
-	(*SetLinkPublicCodeResponse)(nil),       // 18: openpak.account.v1.SetLinkPublicCodeResponse
-	(*ListAccountLinksRequest)(nil),         // 19: openpak.account.v1.ListAccountLinksRequest
-	(*AccountLink)(nil),                     // 20: openpak.account.v1.AccountLink
-	(*ListAccountLinksResponse)(nil),        // 21: openpak.account.v1.ListAccountLinksResponse
-	(*GetLinkByPublicCodeRequest)(nil),      // 22: openpak.account.v1.GetLinkByPublicCodeRequest
-	(*ReserveLinkRequest)(nil),              // 23: openpak.account.v1.ReserveLinkRequest
-	(*ReserveLinkResponse)(nil),             // 24: openpak.account.v1.ReserveLinkResponse
-	(*ActivateLinkRequest)(nil),             // 25: openpak.account.v1.ActivateLinkRequest
-	(*ActivateLinkResponse)(nil),            // 26: openpak.account.v1.ActivateLinkResponse
-	(*UnlinkLinkRequest)(nil),               // 27: openpak.account.v1.UnlinkLinkRequest
-	(*UnlinkLinkResponse)(nil),              // 28: openpak.account.v1.UnlinkLinkResponse
-	(*GetLinkBySubjectRequest)(nil),         // 29: openpak.account.v1.GetLinkBySubjectRequest
-	(*GetActiveLinkByAccountRequest)(nil),   // 30: openpak.account.v1.GetActiveLinkByAccountRequest
-	(*GetLinkBySubjectResponse)(nil),        // 31: openpak.account.v1.GetLinkBySubjectResponse
-	(*ListAccountsRequest)(nil),             // 32: openpak.account.v1.ListAccountsRequest
-	(*AccountProjection)(nil),               // 33: openpak.account.v1.AccountProjection
-	(*ListAccountsResponse)(nil),            // 34: openpak.account.v1.ListAccountsResponse
-	(*CheckHandleRequest)(nil),              // 35: openpak.account.v1.CheckHandleRequest
-	(*CheckHandleResponse)(nil),             // 36: openpak.account.v1.CheckHandleResponse
-	(*ResolveHandleRequest)(nil),            // 37: openpak.account.v1.ResolveHandleRequest
-	(*ResolveHandleResponse)(nil),           // 38: openpak.account.v1.ResolveHandleResponse
-	(*ClaimHandleRequest)(nil),              // 39: openpak.account.v1.ClaimHandleRequest
-	(*ClaimHandleResponse)(nil),             // 40: openpak.account.v1.ClaimHandleResponse
-	(*UpdatePublicProfileRequest)(nil),      // 41: openpak.account.v1.UpdatePublicProfileRequest
+	(*GetPreferencesRequest)(nil),           // 2: openpak.account.v1.GetPreferencesRequest
+	(*UpdatePreferencesRequest)(nil),        // 3: openpak.account.v1.UpdatePreferencesRequest
+	(*AccountPreferences)(nil),              // 4: openpak.account.v1.AccountPreferences
+	(*VerifySecondFactorRequest)(nil),       // 5: openpak.account.v1.VerifySecondFactorRequest
+	(*VerifySecondFactorResponse)(nil),      // 6: openpak.account.v1.VerifySecondFactorResponse
+	(*VerifyPasswordByIDRequest)(nil),       // 7: openpak.account.v1.VerifyPasswordByIDRequest
+	(*VerifyPasswordRequest)(nil),           // 8: openpak.account.v1.VerifyPasswordRequest
+	(*VerifyPasswordResponse)(nil),          // 9: openpak.account.v1.VerifyPasswordResponse
+	(*GetAccountRequest)(nil),               // 10: openpak.account.v1.GetAccountRequest
+	(*GetAccountResponse)(nil),              // 11: openpak.account.v1.GetAccountResponse
+	(*SetAdapterCredentialRequest)(nil),     // 12: openpak.account.v1.SetAdapterCredentialRequest
+	(*SetAdapterCredentialResponse)(nil),    // 13: openpak.account.v1.SetAdapterCredentialResponse
+	(*RequestAccountDeletionRequest)(nil),   // 14: openpak.account.v1.RequestAccountDeletionRequest
+	(*RequestAccountDeletionResponse)(nil),  // 15: openpak.account.v1.RequestAccountDeletionResponse
+	(*ListDueAccountDeletionsRequest)(nil),  // 16: openpak.account.v1.ListDueAccountDeletionsRequest
+	(*ListDueAccountDeletionsResponse)(nil), // 17: openpak.account.v1.ListDueAccountDeletionsResponse
+	(*VerifyAdapterCredentialRequest)(nil),  // 18: openpak.account.v1.VerifyAdapterCredentialRequest
+	(*VerifyAdapterCredentialResponse)(nil), // 19: openpak.account.v1.VerifyAdapterCredentialResponse
+	(*SetLinkPublicCodeRequest)(nil),        // 20: openpak.account.v1.SetLinkPublicCodeRequest
+	(*SetLinkPublicCodeResponse)(nil),       // 21: openpak.account.v1.SetLinkPublicCodeResponse
+	(*ListAccountLinksRequest)(nil),         // 22: openpak.account.v1.ListAccountLinksRequest
+	(*AccountLink)(nil),                     // 23: openpak.account.v1.AccountLink
+	(*ListAccountLinksResponse)(nil),        // 24: openpak.account.v1.ListAccountLinksResponse
+	(*GetLinkByPublicCodeRequest)(nil),      // 25: openpak.account.v1.GetLinkByPublicCodeRequest
+	(*ReserveLinkRequest)(nil),              // 26: openpak.account.v1.ReserveLinkRequest
+	(*ReserveLinkResponse)(nil),             // 27: openpak.account.v1.ReserveLinkResponse
+	(*ActivateLinkRequest)(nil),             // 28: openpak.account.v1.ActivateLinkRequest
+	(*ActivateLinkResponse)(nil),            // 29: openpak.account.v1.ActivateLinkResponse
+	(*UnlinkLinkRequest)(nil),               // 30: openpak.account.v1.UnlinkLinkRequest
+	(*UnlinkLinkResponse)(nil),              // 31: openpak.account.v1.UnlinkLinkResponse
+	(*GetLinkBySubjectRequest)(nil),         // 32: openpak.account.v1.GetLinkBySubjectRequest
+	(*GetActiveLinkByAccountRequest)(nil),   // 33: openpak.account.v1.GetActiveLinkByAccountRequest
+	(*GetLinkBySubjectResponse)(nil),        // 34: openpak.account.v1.GetLinkBySubjectResponse
+	(*ListAccountsRequest)(nil),             // 35: openpak.account.v1.ListAccountsRequest
+	(*AccountProjection)(nil),               // 36: openpak.account.v1.AccountProjection
+	(*ListAccountsResponse)(nil),            // 37: openpak.account.v1.ListAccountsResponse
+	(*CheckHandleRequest)(nil),              // 38: openpak.account.v1.CheckHandleRequest
+	(*CheckHandleResponse)(nil),             // 39: openpak.account.v1.CheckHandleResponse
+	(*ResolveHandleRequest)(nil),            // 40: openpak.account.v1.ResolveHandleRequest
+	(*ResolveHandleResponse)(nil),           // 41: openpak.account.v1.ResolveHandleResponse
+	(*ClaimHandleRequest)(nil),              // 42: openpak.account.v1.ClaimHandleRequest
+	(*ClaimHandleResponse)(nil),             // 43: openpak.account.v1.ClaimHandleResponse
+	(*UpdatePublicProfileRequest)(nil),      // 44: openpak.account.v1.UpdatePublicProfileRequest
 }
 var file_openpak_account_v1_account_proto_depIdxs = []int32{
 	0,  // 0: openpak.account.v1.VerifyPasswordResponse.status:type_name -> openpak.account.v1.AccountStatus
 	0,  // 1: openpak.account.v1.GetAccountResponse.status:type_name -> openpak.account.v1.AccountStatus
 	0,  // 2: openpak.account.v1.VerifyAdapterCredentialResponse.status:type_name -> openpak.account.v1.AccountStatus
-	20, // 3: openpak.account.v1.ListAccountLinksResponse.links:type_name -> openpak.account.v1.AccountLink
+	23, // 3: openpak.account.v1.ListAccountLinksResponse.links:type_name -> openpak.account.v1.AccountLink
 	1,  // 4: openpak.account.v1.ReserveLinkResponse.state:type_name -> openpak.account.v1.LinkState
 	1,  // 5: openpak.account.v1.ActivateLinkResponse.state:type_name -> openpak.account.v1.LinkState
 	1,  // 6: openpak.account.v1.UnlinkLinkResponse.state:type_name -> openpak.account.v1.LinkState
 	1,  // 7: openpak.account.v1.GetLinkBySubjectResponse.state:type_name -> openpak.account.v1.LinkState
-	33, // 8: openpak.account.v1.ListAccountsResponse.accounts:type_name -> openpak.account.v1.AccountProjection
-	41, // 9: openpak.account.v1.Identity.UpdatePublicProfile:input_type -> openpak.account.v1.UpdatePublicProfileRequest
-	11, // 10: openpak.account.v1.Identity.FinalizeAccountDeletion:input_type -> openpak.account.v1.RequestAccountDeletionRequest
-	13, // 11: openpak.account.v1.Identity.ListDueAccountDeletions:input_type -> openpak.account.v1.ListDueAccountDeletionsRequest
-	11, // 12: openpak.account.v1.Identity.RestoreAccountDeletion:input_type -> openpak.account.v1.RequestAccountDeletionRequest
-	35, // 13: openpak.account.v1.Identity.CheckHandle:input_type -> openpak.account.v1.CheckHandleRequest
-	37, // 14: openpak.account.v1.Identity.ResolveHandle:input_type -> openpak.account.v1.ResolveHandleRequest
-	39, // 15: openpak.account.v1.Identity.ClaimHandle:input_type -> openpak.account.v1.ClaimHandleRequest
-	32, // 16: openpak.account.v1.Identity.ListAccounts:input_type -> openpak.account.v1.ListAccountsRequest
-	5,  // 17: openpak.account.v1.Identity.VerifyPassword:input_type -> openpak.account.v1.VerifyPasswordRequest
-	4,  // 18: openpak.account.v1.Identity.VerifyPasswordByID:input_type -> openpak.account.v1.VerifyPasswordByIDRequest
-	9,  // 19: openpak.account.v1.Identity.SetAdapterCredential:input_type -> openpak.account.v1.SetAdapterCredentialRequest
-	11, // 20: openpak.account.v1.Identity.RequestAccountDeletion:input_type -> openpak.account.v1.RequestAccountDeletionRequest
-	15, // 21: openpak.account.v1.Identity.VerifyAdapterCredential:input_type -> openpak.account.v1.VerifyAdapterCredentialRequest
-	7,  // 22: openpak.account.v1.Identity.GetAccount:input_type -> openpak.account.v1.GetAccountRequest
-	2,  // 23: openpak.account.v1.Identity.VerifySecondFactor:input_type -> openpak.account.v1.VerifySecondFactorRequest
-	23, // 24: openpak.account.v1.Links.ReserveLink:input_type -> openpak.account.v1.ReserveLinkRequest
-	25, // 25: openpak.account.v1.Links.ActivateLink:input_type -> openpak.account.v1.ActivateLinkRequest
-	27, // 26: openpak.account.v1.Links.UnlinkLink:input_type -> openpak.account.v1.UnlinkLinkRequest
-	29, // 27: openpak.account.v1.Links.GetLinkBySubject:input_type -> openpak.account.v1.GetLinkBySubjectRequest
-	30, // 28: openpak.account.v1.Links.GetActiveLinkByAccount:input_type -> openpak.account.v1.GetActiveLinkByAccountRequest
-	17, // 29: openpak.account.v1.Links.SetLinkPublicCode:input_type -> openpak.account.v1.SetLinkPublicCodeRequest
-	19, // 30: openpak.account.v1.Links.ListAccountLinks:input_type -> openpak.account.v1.ListAccountLinksRequest
-	22, // 31: openpak.account.v1.Links.GetLinkByPublicCode:input_type -> openpak.account.v1.GetLinkByPublicCodeRequest
-	8,  // 32: openpak.account.v1.Identity.UpdatePublicProfile:output_type -> openpak.account.v1.GetAccountResponse
-	12, // 33: openpak.account.v1.Identity.FinalizeAccountDeletion:output_type -> openpak.account.v1.RequestAccountDeletionResponse
-	14, // 34: openpak.account.v1.Identity.ListDueAccountDeletions:output_type -> openpak.account.v1.ListDueAccountDeletionsResponse
-	12, // 35: openpak.account.v1.Identity.RestoreAccountDeletion:output_type -> openpak.account.v1.RequestAccountDeletionResponse
-	36, // 36: openpak.account.v1.Identity.CheckHandle:output_type -> openpak.account.v1.CheckHandleResponse
-	38, // 37: openpak.account.v1.Identity.ResolveHandle:output_type -> openpak.account.v1.ResolveHandleResponse
-	40, // 38: openpak.account.v1.Identity.ClaimHandle:output_type -> openpak.account.v1.ClaimHandleResponse
-	34, // 39: openpak.account.v1.Identity.ListAccounts:output_type -> openpak.account.v1.ListAccountsResponse
-	6,  // 40: openpak.account.v1.Identity.VerifyPassword:output_type -> openpak.account.v1.VerifyPasswordResponse
-	6,  // 41: openpak.account.v1.Identity.VerifyPasswordByID:output_type -> openpak.account.v1.VerifyPasswordResponse
-	10, // 42: openpak.account.v1.Identity.SetAdapterCredential:output_type -> openpak.account.v1.SetAdapterCredentialResponse
-	12, // 43: openpak.account.v1.Identity.RequestAccountDeletion:output_type -> openpak.account.v1.RequestAccountDeletionResponse
-	16, // 44: openpak.account.v1.Identity.VerifyAdapterCredential:output_type -> openpak.account.v1.VerifyAdapterCredentialResponse
-	8,  // 45: openpak.account.v1.Identity.GetAccount:output_type -> openpak.account.v1.GetAccountResponse
-	3,  // 46: openpak.account.v1.Identity.VerifySecondFactor:output_type -> openpak.account.v1.VerifySecondFactorResponse
-	24, // 47: openpak.account.v1.Links.ReserveLink:output_type -> openpak.account.v1.ReserveLinkResponse
-	26, // 48: openpak.account.v1.Links.ActivateLink:output_type -> openpak.account.v1.ActivateLinkResponse
-	28, // 49: openpak.account.v1.Links.UnlinkLink:output_type -> openpak.account.v1.UnlinkLinkResponse
-	31, // 50: openpak.account.v1.Links.GetLinkBySubject:output_type -> openpak.account.v1.GetLinkBySubjectResponse
-	31, // 51: openpak.account.v1.Links.GetActiveLinkByAccount:output_type -> openpak.account.v1.GetLinkBySubjectResponse
-	18, // 52: openpak.account.v1.Links.SetLinkPublicCode:output_type -> openpak.account.v1.SetLinkPublicCodeResponse
-	21, // 53: openpak.account.v1.Links.ListAccountLinks:output_type -> openpak.account.v1.ListAccountLinksResponse
-	31, // 54: openpak.account.v1.Links.GetLinkByPublicCode:output_type -> openpak.account.v1.GetLinkBySubjectResponse
-	32, // [32:55] is the sub-list for method output_type
-	9,  // [9:32] is the sub-list for method input_type
+	36, // 8: openpak.account.v1.ListAccountsResponse.accounts:type_name -> openpak.account.v1.AccountProjection
+	44, // 9: openpak.account.v1.Identity.UpdatePublicProfile:input_type -> openpak.account.v1.UpdatePublicProfileRequest
+	14, // 10: openpak.account.v1.Identity.FinalizeAccountDeletion:input_type -> openpak.account.v1.RequestAccountDeletionRequest
+	16, // 11: openpak.account.v1.Identity.ListDueAccountDeletions:input_type -> openpak.account.v1.ListDueAccountDeletionsRequest
+	14, // 12: openpak.account.v1.Identity.RestoreAccountDeletion:input_type -> openpak.account.v1.RequestAccountDeletionRequest
+	38, // 13: openpak.account.v1.Identity.CheckHandle:input_type -> openpak.account.v1.CheckHandleRequest
+	40, // 14: openpak.account.v1.Identity.ResolveHandle:input_type -> openpak.account.v1.ResolveHandleRequest
+	42, // 15: openpak.account.v1.Identity.ClaimHandle:input_type -> openpak.account.v1.ClaimHandleRequest
+	35, // 16: openpak.account.v1.Identity.ListAccounts:input_type -> openpak.account.v1.ListAccountsRequest
+	8,  // 17: openpak.account.v1.Identity.VerifyPassword:input_type -> openpak.account.v1.VerifyPasswordRequest
+	7,  // 18: openpak.account.v1.Identity.VerifyPasswordByID:input_type -> openpak.account.v1.VerifyPasswordByIDRequest
+	12, // 19: openpak.account.v1.Identity.SetAdapterCredential:input_type -> openpak.account.v1.SetAdapterCredentialRequest
+	14, // 20: openpak.account.v1.Identity.RequestAccountDeletion:input_type -> openpak.account.v1.RequestAccountDeletionRequest
+	18, // 21: openpak.account.v1.Identity.VerifyAdapterCredential:input_type -> openpak.account.v1.VerifyAdapterCredentialRequest
+	10, // 22: openpak.account.v1.Identity.GetAccount:input_type -> openpak.account.v1.GetAccountRequest
+	5,  // 23: openpak.account.v1.Identity.VerifySecondFactor:input_type -> openpak.account.v1.VerifySecondFactorRequest
+	2,  // 24: openpak.account.v1.Identity.GetPreferences:input_type -> openpak.account.v1.GetPreferencesRequest
+	3,  // 25: openpak.account.v1.Identity.UpdatePreferences:input_type -> openpak.account.v1.UpdatePreferencesRequest
+	26, // 26: openpak.account.v1.Links.ReserveLink:input_type -> openpak.account.v1.ReserveLinkRequest
+	28, // 27: openpak.account.v1.Links.ActivateLink:input_type -> openpak.account.v1.ActivateLinkRequest
+	30, // 28: openpak.account.v1.Links.UnlinkLink:input_type -> openpak.account.v1.UnlinkLinkRequest
+	32, // 29: openpak.account.v1.Links.GetLinkBySubject:input_type -> openpak.account.v1.GetLinkBySubjectRequest
+	33, // 30: openpak.account.v1.Links.GetActiveLinkByAccount:input_type -> openpak.account.v1.GetActiveLinkByAccountRequest
+	20, // 31: openpak.account.v1.Links.SetLinkPublicCode:input_type -> openpak.account.v1.SetLinkPublicCodeRequest
+	22, // 32: openpak.account.v1.Links.ListAccountLinks:input_type -> openpak.account.v1.ListAccountLinksRequest
+	25, // 33: openpak.account.v1.Links.GetLinkByPublicCode:input_type -> openpak.account.v1.GetLinkByPublicCodeRequest
+	11, // 34: openpak.account.v1.Identity.UpdatePublicProfile:output_type -> openpak.account.v1.GetAccountResponse
+	15, // 35: openpak.account.v1.Identity.FinalizeAccountDeletion:output_type -> openpak.account.v1.RequestAccountDeletionResponse
+	17, // 36: openpak.account.v1.Identity.ListDueAccountDeletions:output_type -> openpak.account.v1.ListDueAccountDeletionsResponse
+	15, // 37: openpak.account.v1.Identity.RestoreAccountDeletion:output_type -> openpak.account.v1.RequestAccountDeletionResponse
+	39, // 38: openpak.account.v1.Identity.CheckHandle:output_type -> openpak.account.v1.CheckHandleResponse
+	41, // 39: openpak.account.v1.Identity.ResolveHandle:output_type -> openpak.account.v1.ResolveHandleResponse
+	43, // 40: openpak.account.v1.Identity.ClaimHandle:output_type -> openpak.account.v1.ClaimHandleResponse
+	37, // 41: openpak.account.v1.Identity.ListAccounts:output_type -> openpak.account.v1.ListAccountsResponse
+	9,  // 42: openpak.account.v1.Identity.VerifyPassword:output_type -> openpak.account.v1.VerifyPasswordResponse
+	9,  // 43: openpak.account.v1.Identity.VerifyPasswordByID:output_type -> openpak.account.v1.VerifyPasswordResponse
+	13, // 44: openpak.account.v1.Identity.SetAdapterCredential:output_type -> openpak.account.v1.SetAdapterCredentialResponse
+	15, // 45: openpak.account.v1.Identity.RequestAccountDeletion:output_type -> openpak.account.v1.RequestAccountDeletionResponse
+	19, // 46: openpak.account.v1.Identity.VerifyAdapterCredential:output_type -> openpak.account.v1.VerifyAdapterCredentialResponse
+	11, // 47: openpak.account.v1.Identity.GetAccount:output_type -> openpak.account.v1.GetAccountResponse
+	6,  // 48: openpak.account.v1.Identity.VerifySecondFactor:output_type -> openpak.account.v1.VerifySecondFactorResponse
+	4,  // 49: openpak.account.v1.Identity.GetPreferences:output_type -> openpak.account.v1.AccountPreferences
+	4,  // 50: openpak.account.v1.Identity.UpdatePreferences:output_type -> openpak.account.v1.AccountPreferences
+	27, // 51: openpak.account.v1.Links.ReserveLink:output_type -> openpak.account.v1.ReserveLinkResponse
+	29, // 52: openpak.account.v1.Links.ActivateLink:output_type -> openpak.account.v1.ActivateLinkResponse
+	31, // 53: openpak.account.v1.Links.UnlinkLink:output_type -> openpak.account.v1.UnlinkLinkResponse
+	34, // 54: openpak.account.v1.Links.GetLinkBySubject:output_type -> openpak.account.v1.GetLinkBySubjectResponse
+	34, // 55: openpak.account.v1.Links.GetActiveLinkByAccount:output_type -> openpak.account.v1.GetLinkBySubjectResponse
+	21, // 56: openpak.account.v1.Links.SetLinkPublicCode:output_type -> openpak.account.v1.SetLinkPublicCodeResponse
+	24, // 57: openpak.account.v1.Links.ListAccountLinks:output_type -> openpak.account.v1.ListAccountLinksResponse
+	34, // 58: openpak.account.v1.Links.GetLinkByPublicCode:output_type -> openpak.account.v1.GetLinkBySubjectResponse
+	34, // [34:59] is the sub-list for method output_type
+	9,  // [9:34] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name
@@ -2833,14 +3032,15 @@ func file_openpak_account_v1_account_proto_init() {
 	if File_openpak_account_v1_account_proto != nil {
 		return
 	}
-	file_openpak_account_v1_account_proto_msgTypes[39].OneofWrappers = []any{}
+	file_openpak_account_v1_account_proto_msgTypes[1].OneofWrappers = []any{}
+	file_openpak_account_v1_account_proto_msgTypes[42].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_openpak_account_v1_account_proto_rawDesc), len(file_openpak_account_v1_account_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   40,
+			NumMessages:   43,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

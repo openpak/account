@@ -74,6 +74,7 @@ message Friend {
   string display_name = 2;
   int64 last_seen_unix = 3; // latest recorded authentication or adapter activity; 0 = unknown
   int64 friends_since_unix = 4; // when the friendship was accepted; 0 = unknown
+  bool is_official = 5; // true for canonical OpenPak official accounts (e.g. PakkaOfficial)
 }
 
 message ListIncomingRequestsRequest { string account_id = 1; }
@@ -130,6 +131,7 @@ enum DenialReason {
   DENIAL_REASON_NOT_FRIENDS = 3;
   DENIAL_REASON_ACCOUNT_INACTIVE = 4;
   DENIAL_REASON_SELF = 5;
+  DENIAL_REASON_OFFICIAL_ACCOUNT = 6;
 }
 
 message BlockRequest {

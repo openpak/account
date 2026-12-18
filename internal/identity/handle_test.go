@@ -16,7 +16,7 @@ func TestValidateHandle(t *testing.T) {
 			t.Errorf("invalid accepted: %s", h)
 		}
 	}
-	for _, h := range []string{"OpenPakSupport", "xBoXLiVe", "Nintendo", "Microsoft", "Support"} {
+	for _, h := range []string{"OpenPakSupport", "PakkaOfficial", "xBoXLiVe", "Nintendo", "Microsoft", "Support"} {
 		if !errors.Is(ValidateHandle(h), ErrHandleReserved) {
 			t.Errorf("reserved accepted: %s", h)
 		}

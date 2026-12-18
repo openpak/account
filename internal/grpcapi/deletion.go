@@ -24,9 +24,11 @@ func (s *Server) RequestAccountDeletion(ctx context.Context, req *accountv1.Requ
 		return nil, status.Error(codes.InvalidArgument, "account_id required")
 	}
 	if err := s.identity.RequestDeletion(ctx, req.GetAccountId()); err != nil {
-		switch err {
-		case identity.ErrNotFound:
+		switch {
+		case errors.Is(err, identity.ErrNotFound):
 			return nil, status.Error(codes.NotFound, "account not found")
+		case errors.Is(err, identity.ErrOfficialProtected):
+			return nil, status.Error(codes.PermissionDenied, err.Error())
 		default:
 			return nil, status.Error(codes.Internal, "internal error")
 		}
@@ -53,6 +55,9 @@ func (s *Server) FinalizeAccountDeletion(ctx context.Context, r *accountv1.Reque
 		}
 		if errors.Is(err, identity.ErrDeletionNotPending) {
 			return nil, status.Error(codes.FailedPrecondition, "account must be pending deletion")
+		}
+		if errors.Is(err, identity.ErrOfficialProtected) {
+			return nil, status.Error(codes.PermissionDenied, err.Error())
 		}
 		return nil, status.Error(codes.Internal, "deletion unavailable")
 	}

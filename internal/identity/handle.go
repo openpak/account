@@ -22,7 +22,7 @@ var handlePattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]{5,14}$`)
 
 // Reserved names protect staff roles and platform identities. This is the
 // authoritative list; adapters must use the core's chosen handle verbatim.
-var reservedHandles = strings.Fields(`admin administrator moderator support system openpak staff guest player null undefined root xbox xboxlive xboxlivesupport microsoft nintendo sony playstation psn wiiu switch`)
+var reservedHandles = strings.Fields(`admin administrator moderator support system openpak pakka pakkaofficial staff guest player null undefined root xbox xboxlive xboxlivesupport microsoft nintendo sony playstation psn wiiu switch`)
 
 // ValidateHandle validates a public identifier, never a display name. Do not
 // trim or rewrite it: the value accepted is the value every network receives.

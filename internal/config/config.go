@@ -27,19 +27,24 @@ type Config struct {
 	// DeletionGrace is how long a closed account stays restorable before it
 	// is erased everywhere (Go duration; default 720h, 30 days).
 	DeletionGrace string
+	// OfficialAccountID (optional ACCOUNT_OFFICIAL_ACCOUNT_ID) marks an account
+	// as a canonical OpenPak official account at startup before running the
+	// idempotent official-friends backfill.
+	OfficialAccountID string
 }
 
 func Load() (*Config, error) {
 	c := &Config{
-		DatabaseURL:      os.Getenv("ACCOUNT_DATABASE_URL"),
-		SessionSecret:    os.Getenv("ACCOUNT_SESSION_SECRET"),
-		GRPCListenAddr:   envOr("ACCOUNT_GRPC_ADDR", ":7000"),
-		HTTPListenAddr:   envOr("ACCOUNT_HTTP_ADDR", ":8000"),
-		SessionTTL:       envOr("ACCOUNT_SESSION_TTL", "720h"),
-		Environment:      envOr("ACCOUNT_ENVIRONMENT", "production"),
-		TOTPKey:          os.Getenv("ACCOUNT_TOTP_KEY"),
-		NewSessionSecret: os.Getenv("ACCOUNT_SESSION_SECRET_NEW"),
-		DeletionGrace:    envOr("ACCOUNT_DELETION_GRACE", "720h"),
+		DatabaseURL:       os.Getenv("ACCOUNT_DATABASE_URL"),
+		SessionSecret:     os.Getenv("ACCOUNT_SESSION_SECRET"),
+		GRPCListenAddr:    envOr("ACCOUNT_GRPC_ADDR", ":7000"),
+		HTTPListenAddr:    envOr("ACCOUNT_HTTP_ADDR", ":8000"),
+		SessionTTL:        envOr("ACCOUNT_SESSION_TTL", "720h"),
+		Environment:       envOr("ACCOUNT_ENVIRONMENT", "production"),
+		TOTPKey:           os.Getenv("ACCOUNT_TOTP_KEY"),
+		NewSessionSecret:  os.Getenv("ACCOUNT_SESSION_SECRET_NEW"),
+		DeletionGrace:     envOr("ACCOUNT_DELETION_GRACE", "720h"),
+		OfficialAccountID: strings.TrimSpace(os.Getenv("ACCOUNT_OFFICIAL_ACCOUNT_ID")),
 	}
 	if origins := os.Getenv("ACCOUNT_ALLOWED_ORIGINS"); origins != "" {
 		c.AllowedOrigins = strings.Split(origins, ",")

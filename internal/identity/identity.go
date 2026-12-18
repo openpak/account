@@ -21,13 +21,14 @@ import (
 )
 
 var (
-	ErrEmailTaken      = errors.New("identity: email already registered")
-	ErrBadCredentials  = errors.New("identity: invalid credentials")
-	ErrNotFound        = errors.New("identity: not found")
-	ErrAccountBanned   = errors.New("identity: account banned")
-	ErrAccountDeleted  = errors.New("identity: account deleted")
-	ErrEmailUnverified = errors.New("identity: email not verified")
-	ErrTokenInvalid    = errors.New("identity: token invalid or expired")
+	ErrEmailTaken        = errors.New("identity: email already registered")
+	ErrBadCredentials    = errors.New("identity: invalid credentials")
+	ErrNotFound          = errors.New("identity: not found")
+	ErrAccountBanned     = errors.New("identity: account banned")
+	ErrAccountDeleted    = errors.New("identity: account deleted")
+	ErrEmailUnverified   = errors.New("identity: email not verified")
+	ErrTokenInvalid      = errors.New("identity: token invalid or expired")
+	ErrOfficialProtected = errors.New("identity: official account is protected")
 )
 
 const (
@@ -62,8 +63,9 @@ type Account struct {
 	Motto          string
 	ProfileVersion uint64
 	// Owned by the core for every network: BCP 47 style tag and IANA zone name; empty when unset.
-	Language string
-	Timezone string
+	Language   string
+	Timezone   string
+	IsOfficial bool
 }
 
 // Emitter records durable invalidation events inside the caller's
@@ -313,6 +315,16 @@ func (s *Service) RegisterWithProfile(ctx context.Context, email, password, disp
 		if e != nil {
 			return e
 		}
+		// Auto-friend canonical official accounts (e.g. PakkaOfficial) silently
+		// inside the registration transaction so every new account starts with
+		// them on its friend list without triggering request/accept toasts.
+		if _, e := tx.Exec(ctx, `INSERT INTO friendships (id, requester_id, addressee_id, state)
+			SELECT gen_random_uuid(), o.id, $1, 'accepted'
+			FROM accounts o
+			WHERE o.is_official = true AND o.status = 'active' AND o.id <> $1
+			ON CONFLICT DO NOTHING`, id); e != nil {
+			return e
+		}
 		if s.emitter != nil && p.Handle != "" {
 			return s.emitter.EmitTx(ctx, tx, "account_created", id, "", "")
 		}
@@ -470,9 +482,9 @@ func (s *Service) GetByID(ctx context.Context, id string) (*Account, error) {
 	// not selected here, and a console user object with country "" is not one
 	// a console will take.
 	err := s.pool.QueryRow(ctx, `SELECT id, email, display_name, status, email_verified_at, created_at,
-		COALESCE(country, ''), COALESCE(birthday::text, ''), COALESCE(handle,''), bio, motto, profile_version, language, timezone
+		COALESCE(country, ''), COALESCE(birthday::text, ''), COALESCE(handle,''), bio, motto, profile_version, language, timezone, is_official
 		FROM accounts WHERE id = $1 AND status <> 'deleted'`, id).
-		Scan(&a.ID, &a.Email, &a.DisplayName, &a.Status, &verifiedAt, &a.CreatedAt, &a.Country, &a.Birthday, &a.Handle, &a.Bio, &a.Motto, &a.ProfileVersion, &a.Language, &a.Timezone)
+		Scan(&a.ID, &a.Email, &a.DisplayName, &a.Status, &verifiedAt, &a.CreatedAt, &a.Country, &a.Birthday, &a.Handle, &a.Bio, &a.Motto, &a.ProfileVersion, &a.Language, &a.Timezone, &a.IsOfficial)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -488,11 +500,11 @@ func (s *Service) GetByID(ctx context.Context, id string) (*Account, error) {
 func (s *Service) SessionAccount(ctx context.Context, token string) (*Account, error) {
 	var a Account
 	var verifiedAt *time.Time
-	err := s.pool.QueryRow(ctx, `SELECT a.id, a.email, a.display_name, a.status, a.email_verified_at, a.created_at, COALESCE(a.handle,'')
+	err := s.pool.QueryRow(ctx, `SELECT a.id, a.email, a.display_name, a.status, a.email_verified_at, a.created_at, COALESCE(a.handle,''), a.is_official
 		FROM sessions s JOIN accounts a ON a.id = s.account_id
 		WHERE s.token_hash = ANY($1) AND s.expires_at > now() AND s.revoked_at IS NULL`,
 		s.tokenHashes(token)).
-		Scan(&a.ID, &a.Email, &a.DisplayName, &a.Status, &verifiedAt, &a.CreatedAt, &a.Handle)
+		Scan(&a.ID, &a.Email, &a.DisplayName, &a.Status, &verifiedAt, &a.CreatedAt, &a.Handle, &a.IsOfficial)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -768,6 +780,19 @@ func (s *Service) SetBannedBy(ctx context.Context, accountID string, banned bool
 		action = "ban"
 	}
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if banned {
+			var official bool
+			err := tx.QueryRow(ctx, `SELECT is_official FROM accounts WHERE id=$1 AND status IN ('active','banned')`, accountID).Scan(&official)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrNotFound
+			}
+			if err != nil {
+				return err
+			}
+			if official {
+				return ErrOfficialProtected
+			}
+		}
 		tag, err := tx.Exec(ctx, `UPDATE accounts SET status=$2, updated_at=now()
 			WHERE id=$1 AND status IN ('active','banned')`, accountID, status)
 		if err != nil {
@@ -797,6 +822,17 @@ func (s *Service) SetBannedBy(ctx context.Context, accountID string, banned bool
 // period away. The status it had is kept so a restore puts it back.
 func (s *Service) RequestDeletion(ctx context.Context, accountID string) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		var official bool
+		err := tx.QueryRow(ctx, `SELECT is_official FROM accounts WHERE id=$1 AND status IN ('active','banned')`, accountID).Scan(&official)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if official {
+			return ErrOfficialProtected
+		}
 		tag, err := tx.Exec(ctx, `UPDATE accounts SET status='deletion_pending', status_before_deletion=status,
 			closed_at=now(), erase_after=now() + make_interval(secs => $2), updated_at=now()
 			WHERE id=$1 AND status IN ('active','banned')`, accountID, s.deletionGrace.Seconds())
